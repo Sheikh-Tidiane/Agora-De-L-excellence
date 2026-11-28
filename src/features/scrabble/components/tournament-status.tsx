@@ -3,7 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useAdminAction } from "@/components/admin/use-admin-action";
 import { Button } from "@/components/ui/button";
-import { archiveTournamentAction, setTournamentStatusAction } from "@/features/scrabble/actions";
+import {
+  archiveTournamentAction,
+  deleteDraftTournamentAction,
+  setTournamentStatusAction,
+} from "@/features/scrabble/actions";
 import { canTransition, type TournamentStatusCode } from "@/features/scrabble/rules";
 
 /** Gestes de cycle de vie proposés selon l'état, dans l'ordre naturel d'un tournoi. */
@@ -23,10 +27,13 @@ export function TournamentStatusActions({
   tournamentId,
   status,
   validated,
+  deletable,
 }: {
   tournamentId: string;
   status: TournamentStatusCode;
   validated: boolean;
+  /** Brouillon sans joueur ni manche : il se supprime. */
+  deletable: boolean;
 }) {
   const router = useRouter();
   const { run, pending, toast } = useAdminAction();
@@ -51,7 +58,7 @@ export function TournamentStatusActions({
           {move.label}
         </Button>
       ))}
-      {status === "CANCELLED" || (status === "COMPLETED" && validated) ? (
+      {(status === "CANCELLED" || status === "COMPLETED") && !validated ? (
         <Button
           size="sm"
           variant="contour"
@@ -66,6 +73,21 @@ export function TournamentStatusActions({
           }}
         >
           Archiver
+        </Button>
+      ) : null}
+      {deletable ? (
+        <Button
+          size="sm"
+          variant="danger"
+          disabled={pending}
+          onClick={() => {
+            if (!window.confirm("Supprimer définitivement ce brouillon de tournoi ?")) return;
+            void run(() => deleteDraftTournamentAction({ tournamentId }), {
+              onSuccess: () => router.push("/admin/scrabble"),
+            });
+          }}
+        >
+          Supprimer le brouillon
         </Button>
       ) : null}
       {toast}

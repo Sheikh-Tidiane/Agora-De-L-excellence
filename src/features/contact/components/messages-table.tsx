@@ -8,7 +8,10 @@ import { PanelRow, SidePanel } from "@/components/admin/side-panel";
 import { useAdminAction } from "@/components/admin/use-admin-action";
 import { EmptyState } from "@/components/shared/states";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { setContactMessageStatusAction } from "@/features/contact/actions";
+import {
+  deleteContactMessageAction,
+  setContactMessageStatusAction,
+} from "@/features/contact/actions";
 import {
   contactStatusLabels,
   contactStatuses,
@@ -92,6 +95,20 @@ export function MessagesTable({
 
   const setStatus = (id: string, status: ContactStatus, success?: string) =>
     run(() => setContactMessageStatusAction({ id, status }), { success });
+
+  const remove = (row: MessageRow) => {
+    if (
+      !window.confirm(
+        `Supprimer définitivement le message de ${row.name} (« ${row.subject} ») ? Cette action est irréversible.`,
+      )
+    ) {
+      return;
+    }
+    void run(() => deleteContactMessageAction({ id: row.id }), {
+      success: "Message supprimé.",
+      onSuccess: () => setOpenId(null),
+    });
+  };
 
   const openMessage = (row: MessageRow) => {
     setOpenId(row.id);
@@ -203,6 +220,14 @@ export function MessagesTable({
                   {pending ? "Enregistrement…" : "Marquer comme traité"}
                 </Button>
               )}
+              <Button
+                variant="danger"
+                className="max-sm:flex-1"
+                disabled={pending}
+                onClick={() => remove(open)}
+              >
+                Supprimer
+              </Button>
             </div>
           ) : undefined
         }

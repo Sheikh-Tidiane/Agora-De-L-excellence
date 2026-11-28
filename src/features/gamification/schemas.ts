@@ -29,6 +29,8 @@ export const grantPointsSchema = z.object({
 
 export const reverseTransactionSchema = z.object({ transactionId: id, reason });
 
+export const revokeBadgeSchema = z.object({ id, reason });
+
 export const manualBadgeSchema = z.object({
   userId: id,
   badgeCode: z.string().regex(/^[a-z0-9_]{1,60}$/, "Badge inconnu."),

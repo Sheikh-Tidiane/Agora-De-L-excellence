@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
 import {
   awardManualBadgeAction,
+  revokeManualBadgeAction,
   grantManualPointsAction,
   reversePointTransactionAction,
   setAttendancePointModeAction,
@@ -263,6 +264,48 @@ export function ReverseLine({ transactionId }: { transactionId: string }) {
           }
         >
           {pending ? "…" : "Annuler ces points"}
+        </Button>
+        <Button size="sm" variant="discret" disabled={pending} onClick={() => setOpen(false)}>
+          Fermer
+        </Button>
+        {feedback}
+      </div>
+    </div>
+  );
+}
+
+/** Retrait d'un badge décerné à la main : motif obligatoire, consigné au journal. */
+export function RevokeBadge({ id, name }: { id: string; name: string }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const { pending, run, feedback } = useAdminSubmit();
+  if (!open) {
+    return (
+      <Button size="sm" variant="danger" onClick={() => setOpen(true)}>
+        Retirer
+      </Button>
+    );
+  }
+  return (
+    <div className="mt-2 w-full space-y-2">
+      <label htmlFor={`retrait-${id}`} className="petit block font-semibold">
+        Motif du retrait de « {name} »
+      </label>
+      <Input
+        id={`retrait-${id}`}
+        value={reason}
+        maxLength={200}
+        onChange={(event) => setReason(event.target.value)}
+        className="h-11"
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          size="sm"
+          variant="danger"
+          disabled={pending}
+          onClick={() => run(() => revokeManualBadgeAction({ id, reason }), "Badge retiré.")}
+        >
+          {pending ? "…" : "Retirer le badge"}
         </Button>
         <Button size="sm" variant="discret" disabled={pending} onClick={() => setOpen(false)}>
           Fermer

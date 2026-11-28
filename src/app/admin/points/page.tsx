@@ -7,6 +7,7 @@ import {
   ManualBadgeForm,
   MemberPicker,
   ReverseLine,
+  RevokeBadge,
   RuleEditor,
 } from "@/features/gamification/components/points-admin";
 import {
@@ -46,6 +47,20 @@ async function Points({
   ]);
   const member = memberId ? members.find((m) => m.id === memberId) : undefined;
   const history = member ? await listMemberTransactions(member.id) : [];
+  // Badges décernés à la main : les seuls qu'on peut retirer (erreur d'attribution).
+  const awarded = member
+    ? await prisma.userBadge.findMany({
+        where: { userId: member.id, badge: { criterion: "MANUAL" } },
+        orderBy: { awardedAt: "desc" },
+        select: {
+          id: true,
+          reason: true,
+          awardedAt: true,
+          badge: { select: { name: true } },
+          awardedBy: { select: { name: true } },
+        },
+      })
+    : [];
   // Le total vient du grand livre entier : l'historique affiché s'arrête aux 200 dernières lignes.
   const total = member ? await memberPointsTotal(member.id) : 0;
   const isSelf = member?.id === actor.id;
@@ -98,6 +113,32 @@ async function Points({
                   ) : null}
                 </div>
               )}
+
+              {awarded.length > 0 ? (
+                <>
+                  <h3 className="surtitre mt-10">Badges décernés à la main</h3>
+                  <ul className="mt-3 border-b border-indigo/15">
+                    {awarded.map((row) => (
+                      <li
+                        key={row.id}
+                        className="flex flex-wrap items-start gap-x-4 gap-y-1 border-t border-indigo/15 py-3"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="font-semibold">{row.badge.name}</p>
+                          <p className="petit text-gris">
+                            {formatDate(row.awardedAt)}
+                            {row.awardedBy ? ` · ${row.awardedBy.name}` : null}
+                            {row.reason ? ` · ${row.reason}` : null}
+                          </p>
+                        </div>
+                        {can(actor, "badges.award") && !isSelf ? (
+                          <RevokeBadge id={row.id} name={row.badge.name} />
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
 
               <h3 className="surtitre mt-10">Historique</h3>
               {history.length === 0 ? (

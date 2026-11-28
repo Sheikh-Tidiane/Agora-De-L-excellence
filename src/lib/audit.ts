@@ -63,6 +63,12 @@ export type AuditAction =
   | "scrabble.record_saved"
   | "scrabble.record_deleted"
   | "contact.status_changed"
+  | "contact.deleted"
+  | "membership.request_deleted"
+  | "badge.revoked"
+  | "article.deleted"
+  | "event.deleted"
+  | "scrabble.tournament_deleted"
   | "demo.cleared";
 
 export type AuditEntry = {

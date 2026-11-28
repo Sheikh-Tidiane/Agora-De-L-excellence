@@ -90,6 +90,30 @@ export async function setContactMessageStatus(
   );
 }
 
+/**
+ * Supprime définitivement un message (indésirable, doublon, données à effacer sur demande). Le
+ * journal garde la trace du geste, jamais le contenu ni l'adresse de l'expéditeur.
+ */
+export async function deleteContactMessage(
+  id: string,
+  actorId: string,
+  db: Db = prisma,
+): Promise<void> {
+  const current = await db.contactMessage.findUnique({ where: { id }, select: { status: true } });
+  if (!current) throw new AppError("NOT_FOUND", "Ce message n’existe plus.");
+  await db.contactMessage.delete({ where: { id } });
+  await audit(
+    {
+      actorId,
+      action: "contact.deleted",
+      entityType: "ContactMessage",
+      entityId: id,
+      metadata: { status: current.status },
+    },
+    db,
+  );
+}
+
 /** Messages traités depuis plus de `months` mois : supprimés (REGLES-METIER, données personnelles). */
 export async function purgeHandledContactMessages(
   months: number,

@@ -158,3 +158,38 @@ export async function archiveTournament(
     );
   });
 }
+
+/**
+ * Supprime définitivement un brouillon de tournoi sans joueur ni manche (créé par erreur, en
+ * double). Tout autre tournoi s'annule ou s'archive. Un record qui le citait en est détaché.
+ */
+export async function deleteDraftTournament(
+  id: string,
+  actorId: string,
+  db: Db = prisma,
+): Promise<void> {
+  await runInTransaction(db, async (tx) => {
+    const current = await lockTournament(tx, id);
+    const counts = await tx.tournament.findUniqueOrThrow({
+      where: { id },
+      select: { _count: { select: { participants: true, rounds: true } } },
+    });
+    if (current.status !== "DRAFT" || counts._count.participants > 0 || counts._count.rounds > 0) {
+      throw new AppError(
+        "CONFLICT",
+        "Seul un brouillon sans joueur ni manche se supprime : annulez ou archivez ce tournoi.",
+      );
+    }
+    await tx.tournament.delete({ where: { id } });
+    await audit(
+      {
+        actorId,
+        action: "scrabble.tournament_deleted",
+        entityType: "Tournament",
+        entityId: id,
+        metadata: { name: current.name },
+      },
+      tx,
+    );
+  });
+}

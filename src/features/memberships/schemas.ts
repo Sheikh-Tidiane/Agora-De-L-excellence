@@ -94,6 +94,8 @@ export type MembershipRequestData = z.output<typeof membershipRequestSchema>;
 
 const id = z.string().min(1).max(40);
 export const requestIdsSchema = z.object({ ids: z.array(id).min(1).max(100) });
+export const requestIdSchema = z.object({ id });
+
 export const rejectRequestSchema = z.object({
   id,
   reason: z.string().trim().max(500, "Pas plus de 500 caractères."),

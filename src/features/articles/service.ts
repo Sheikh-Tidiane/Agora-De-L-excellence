@@ -1,4 +1,5 @@
 import type { ArticleData, ArticleStatusCode } from "@/features/articles/schemas";
+import { audit } from "@/lib/audit";
 import { AppError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
 import { uniqueSlug } from "@/lib/slug";
@@ -58,4 +59,35 @@ export async function setArticleStatus(
     data: { status, publishedAt, archivedAt: status === "ARCHIVED" ? now : null },
   });
   return { publishedAt };
+}
+
+/**
+ * Supprime définitivement un article qui n'est pas en ligne (brouillon ou archivé). Un article
+ * publié se dépublie ou s'archive d'abord : on ne retire jamais d'un geste un texte en ligne.
+ */
+export async function deleteArticle(id: string, actorId: string): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    const article = await tx.article.findUnique({
+      where: { id },
+      select: { status: true, title: true },
+    });
+    if (!article) throw new AppError("NOT_FOUND", "Article introuvable.");
+    if (article.status === "PUBLISHED") {
+      throw new AppError(
+        "CONFLICT",
+        "Un article en ligne ne se supprime pas : dépubliez-le ou archivez-le d’abord.",
+      );
+    }
+    await tx.article.delete({ where: { id } });
+    await audit(
+      {
+        actorId,
+        action: "article.deleted",
+        entityType: "Article",
+        entityId: id,
+        metadata: { title: article.title, status: article.status },
+      },
+      tx,
+    );
+  });
 }

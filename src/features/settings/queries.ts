@@ -62,6 +62,12 @@ const actionLabels: Record<AuditAction, string> = {
   "data.exported": "Liste exportée (CSV)",
   "settings.updated": "Paramètres modifiés",
   "contact.status_changed": "Statut d’un message de contact modifié",
+  "contact.deleted": "Message de contact supprimé",
+  "membership.request_deleted": "Demande d’adhésion supprimée",
+  "badge.revoked": "Badge retiré",
+  "article.deleted": "Brouillon d’article supprimé",
+  "event.deleted": "Brouillon de rencontre supprimé",
+  "scrabble.tournament_deleted": "Brouillon de tournoi supprimé",
   // Action d’une ancienne commande de nettoyage, encore présente dans les journaux.
   "demo.cleared": "Données d’exemple supprimées (ancienne commande)",
 };

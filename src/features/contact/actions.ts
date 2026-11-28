@@ -2,12 +2,14 @@
 
 import { rules } from "@/config/rules";
 import {
+  contactIdSchema,
   contactSchema,
   contactStatusSchema,
   type ContactInput,
   type ContactStatusInput,
 } from "@/features/contact/schemas";
 import {
+  deleteContactMessage,
   purgeHandledContactMessages,
   recordContactMessage,
   setContactMessageStatus,
@@ -57,6 +59,16 @@ export async function setContactMessageStatusAction(
     void purgeHandledContactMessages(rules["contact.handledRetentionMonths"]).catch(
       () => undefined,
     );
+    return undefined;
+  });
+}
+
+/** Supprime définitivement un message de contact (indésirable, doublon, demande d'effacement). */
+export async function deleteContactMessageAction(input: { id: string }): Promise<ActionResult> {
+  return runAction("contact.delete", async () => {
+    const actor = await requirePermission("contact.manage");
+    const { id } = parseInput(contactIdSchema, input);
+    await prisma.$transaction((tx) => deleteContactMessage(id, actor.id, tx));
     return undefined;
   });
 }

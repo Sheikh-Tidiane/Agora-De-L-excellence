@@ -51,6 +51,14 @@ import { prisma } from "@/lib/prisma";
 //     Affiche son adresse publique.
 //   tsx e2e/support/test-user.ts check-in <email> E2E-<titre>
 //     Inscrit le membre à cette rencontre et le pointe présent.
+//   tsx e2e/support/test-user.ts member-id <email>
+//     Affiche l'identifiant du compte.
+//   tsx e2e/support/test-user.ts create-request <email>
+//     Demande d'adhésion en attente (prénom « Awa », nom « Demande »).
+//   tsx e2e/support/test-user.ts create-draft-article E2E-<titre>
+//     Article en brouillon ; affiche son identifiant.
+//   tsx e2e/support/test-user.ts create-draft-tournament E2E-<titre>
+//     Brouillon de tournoi sans joueur ; affiche son identifiant.
 //   tsx e2e/support/test-user.ts guest-check-in <email> E2E-<titre>
 //     Inscrit un invité (sans compte, nom « Mariama Invitée ») et le pointe présent.
 //   tsx e2e/support/test-user.ts send-feedback-requests E2E-<début du titre>
@@ -87,6 +95,8 @@ async function main() {
         "create-reminder-event",
         "create-waitlist-event",
         "create-feedback-event",
+        "create-draft-article",
+        "create-draft-tournament",
         "send-feedback-requests",
         "backdate-registrations",
         "send-event-reminders",
@@ -284,6 +294,43 @@ async function main() {
       },
       update: { status: "CONFIRMED", attendedAt: event.startsAt, checkInMethod: "MANUAL" },
     });
+  } else if (command === "member-id") {
+    console.log((await prisma.user.findUniqueOrThrow({ where: { email } })).id);
+  } else if (command === "create-request") {
+    await prisma.membershipRequest.create({
+      data: {
+        firstName: "Awa",
+        lastName: "Demande",
+        email,
+        ageRange: "FROM_18_TO_25",
+        occupation: "STUDENT",
+        interests: ["READING"],
+        consentAt: new Date(),
+        isDemo: true,
+      },
+    });
+  } else if (command === "create-draft-article" && email?.startsWith("E2E-")) {
+    const article = await prisma.article.create({
+      data: {
+        slug: email.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+        title: email,
+        excerpt: "Brouillon de test.",
+        content: "Brouillon de test.",
+        category: "Test",
+        isDemo: true,
+      },
+    });
+    console.log(article.id);
+  } else if (command === "create-draft-tournament" && email?.startsWith("E2E-")) {
+    const tournament = await prisma.tournament.create({
+      data: {
+        slug: email.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+        name: email,
+        startsAt: new Date(Date.now() + 7 * 86_400_000),
+        isDemo: true,
+      },
+    });
+    console.log(tournament.id);
   } else if (command === "guest-check-in" && firstName?.startsWith("E2E-")) {
     const event = await prisma.event.findFirstOrThrow({ where: { title: firstName } });
     await prisma.eventRegistration.create({

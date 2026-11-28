@@ -39,3 +39,5 @@ export const contactStatusSchema = z.object({
   status: z.enum(contactStatuses),
 });
 export type ContactStatusInput = z.input<typeof contactStatusSchema>;
+
+export const contactIdSchema = z.object({ id: z.string().min(1).max(40) });

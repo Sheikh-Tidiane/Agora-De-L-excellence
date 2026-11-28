@@ -244,6 +244,14 @@ export const protectedCases: ProtectedCase[] = [
   ),
 
   protectedCase(
+    `${f.articles}#deleteArticleAction`,
+    articles.deleteArticleAction,
+    ["articles.manage"],
+    { id: ID },
+    badIds("id"),
+  ),
+
+  protectedCase(
     `${f.roles}#createStaffAccountAction`,
     roles.createStaffAccountAction,
     ["roles.manage"],
@@ -373,6 +381,13 @@ export const protectedCases: ProtectedCase[] = [
   protectedCase(
     `${f.eventsAdmin}#archiveEventAction`,
     eventsAdmin.archiveEventAction,
+    ["events.manage"],
+    { id: ID },
+    badIds("id"),
+  ),
+  protectedCase(
+    `${f.eventsAdmin}#deleteDraftEventAction`,
+    eventsAdmin.deleteDraftEventAction,
     ["events.manage"],
     { id: ID },
     badIds("id"),
@@ -706,6 +721,21 @@ export const protectedCases: ProtectedCase[] = [
   ),
 
   protectedCase(
+    `${f.memberships}#deleteRequestAction`,
+    memberships.deleteRequestAction,
+    ["memberships.review"],
+    { id: ID },
+    badIds("id"),
+  ),
+
+  protectedCase(
+    `${f.contact}#deleteContactMessageAction`,
+    contact.deleteContactMessageAction,
+    ["contact.manage"],
+    { id: ID },
+    badIds("id"),
+  ),
+  protectedCase(
     `${f.contact}#setContactMessageStatusAction`,
     contact.setContactMessageStatusAction,
     ["contact.manage"],
@@ -793,6 +823,17 @@ export const protectedCases: ProtectedCase[] = [
     {
       ...badIds("transactionId", { reason: "Erreur de pointage" }),
       "motif manquant": { transactionId: ID },
+    },
+  ),
+  protectedCase(
+    `${f.gamification}#revokeManualBadgeAction`,
+    gamification.revokeManualBadgeAction,
+    ["badges.award"],
+    { id: ID, reason: "Attribué par erreur" },
+    {
+      ...badIds("id", { reason: "Motif" }),
+      "motif vide": { id: ID, reason: "" },
+      "motif géant": { id: ID, reason: "x".repeat(201) },
     },
   ),
   protectedCase(

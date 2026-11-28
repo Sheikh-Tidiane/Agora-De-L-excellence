@@ -9,6 +9,7 @@ import { TextField } from "@/components/shared/form-fields";
 import { EmptyState } from "@/components/shared/states";
 import { useActionForm } from "@/components/shared/use-action-form";
 import { Button } from "@/components/ui/button";
+import { Field, Input } from "@/components/ui/field";
 import { FormError } from "@/features/auth/components/form-parts";
 import {
   archiveMemberAction,
@@ -18,6 +19,7 @@ import {
   suspendMemberAction,
   updateMemberAction,
 } from "@/features/members/actions";
+import { revokeMemberCardAction } from "@/features/members/card-actions";
 import { memberUpdateSchema } from "@/features/members/schemas";
 import { CancelCardForm, CardPaymentForm } from "@/features/payments/components/card-payment-forms";
 import { formatFcfa } from "@/lib/money";
@@ -214,7 +216,10 @@ export function MembersTable({
 }) {
   const { run, pending, toast } = useAdminAction();
   const [openId, setOpenId] = useState<string | null>(initialOpenId ?? null);
-  const [mode, setMode] = useState<"view" | "edit" | "archive" | "card" | "cancelCard">("view");
+  const [mode, setMode] = useState<
+    "view" | "edit" | "archive" | "card" | "cancelCard" | "revokeCard"
+  >("view");
+  const [revokeReason, setRevokeReason] = useState("");
   const open = rows.find((row) => row.id === openId) ?? null;
   const close = () => {
     setOpenId(null);
@@ -409,6 +414,18 @@ export function MembersTable({
                     Suspendre le compte
                   </Button>
                 ) : null}
+                {open.memberNumber ? (
+                  <Button
+                    variant="discret"
+                    className="text-erreur hover:bg-erreur-fond"
+                    onClick={() => {
+                      setRevokeReason("");
+                      setMode("revokeCard");
+                    }}
+                  >
+                    Révoquer la carte de membre…
+                  </Button>
+                ) : null}
                 {open.isSelf ? null : (
                   <Button
                     variant="discret"
@@ -423,6 +440,45 @@ export function MembersTable({
 
             {canManage && mode === "edit" ? (
               <EditForm key={open.id} member={open} onDone={() => setMode("view")} />
+            ) : null}
+
+            {canManage && mode === "revokeCard" ? (
+              <div className="mt-6 rounded-champ border-l-4 border-erreur bg-erreur-fond p-4">
+                <p className="font-bold text-erreur">Révoquer la carte de {open.firstName} ?</p>
+                <p className="mt-1 text-[0.9375rem]">
+                  Le QR code actuel (perdu, volé, partagé) est aussitôt refusé au scan. Une nouvelle
+                  carte s’affiche dans son espace membre.
+                </p>
+                <Field id="revocation-motif" label="Motif" className="mt-4">
+                  <Input
+                    id="revocation-motif"
+                    value={revokeReason}
+                    maxLength={200}
+                    onChange={(event) => setRevokeReason(event.target.value)}
+                  />
+                </Field>
+                <div className="mt-4 flex gap-2">
+                  <Button
+                    variant="principal"
+                    className="bg-erreur hover:bg-erreur"
+                    disabled={pending}
+                    onClick={() =>
+                      void run(
+                        () => revokeMemberCardAction({ userId: open.id, reason: revokeReason }),
+                        {
+                          success: "Carte révoquée : l’ancien QR code est refusé au scan.",
+                          onSuccess: () => setMode("view"),
+                        },
+                      )
+                    }
+                  >
+                    {pending ? "Révocation…" : "Révoquer la carte"}
+                  </Button>
+                  <Button variant="contour" onClick={() => setMode("view")}>
+                    Annuler
+                  </Button>
+                </div>
+              </div>
             ) : null}
 
             {canManage && mode === "archive" ? (

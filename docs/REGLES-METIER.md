@@ -404,6 +404,23 @@ Couche serveur : `src/features/assistant/` et `src/lib/llm/` ; décisions détai
 | Réponses                   | Présentées comme des suggestions ; toute référence hors du catalogue du club porte « (hors du catalogue du club : à vérifier) »                                                                                                                                                                                                                                                                                                                                                                |
 | Hors mission               | Refus poli et retour à la lecture (consigne du prompt) ; un refus du modèle affiche un message en français                                                                                                                                                                                                                                                                                                                                                                                     |
 
+## Suppressions depuis l'administration
+
+Ne se supprime définitivement que ce qui n'a encore compté pour personne ; le reste s'archive, s'annule ou se corrige, pour garder l'historique.
+
+| Élément                 | Bouton                                                                                                                  | Condition                                                                          | Sinon                                          |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Message de contact      | « Supprimer » (panneau du message)                                                                                      | Toujours (indésirable, doublon, demande d'effacement)                              | —                                              |
+| Demande d'adhésion      | « Supprimer » (panneau de la demande)                                                                                   | En attente ou refusée ; aucun e-mail envoyé                                        | Acceptée : jamais (elle a créé le compte)      |
+| Article                 | « Supprimer » (page de l'article)                                                                                       | Brouillon ou archivé                                                               | En ligne : dépublier ou archiver d'abord       |
+| Rencontre               | « Supprimer le brouillon » (page de l'événement)                                                                        | Brouillon jamais publié, sans inscription ni encaissement                          | Archiver (l'historique reste)                  |
+| Tournoi de Scrabble     | « Supprimer le brouillon » (page du tournoi)                                                                            | Brouillon sans joueur ni manche                                                    | Annuler puis archiver                          |
+| Badge décerné à la main | « Retirer » (Points et badges, motif obligatoire)                                                                       | Badge manuel, jamais à soi-même                                                    | Badge automatique : jamais (il suit les faits) |
+| Carte de membre         | « Révoquer la carte de membre… » (fiche, motif)                                                                         | Membre avec numéro ; l'ancien QR est aussitôt refusé, une nouvelle carte s'affiche | —                                              |
+| Déjà possibles          | Catégorie, auteur, livre du mois, quiz, question, équipe, manche, partie, record, membre du comité, joueur, inscription | —                                                                                  | —                                              |
+
+Jamais supprimés, par principe : encaissements (annulés avec motif), points (ligne de correction), journal d'audit, avis (masqués, anonymisés à 24 mois), comptes membres (archivés et anonymisés), versions de la charte. Chaque suppression demande une confirmation et laisse une trace au journal, sans contenu personnel (`contact.deleted`, `membership.request_deleted`, `article.deleted`, `event.deleted`, `scrabble.tournament_deleted`, `badge.revoked`, `member.card_revoked`).
+
 ## Contenus et confidentialité
 
 - Photos, vidéos et témoignages (cahier des charges § 11.2) : accord facultatif, demandé à

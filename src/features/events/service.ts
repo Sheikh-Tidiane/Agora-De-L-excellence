@@ -211,6 +211,49 @@ export async function saveEventReport(
 }
 
 /** Archive un événement : il disparaît du site et des listes, ses inscriptions sont conservées. */
+/**
+ * Supprime définitivement un brouillon de rencontre jamais publié, sans inscription ni
+ * encaissement. Tout autre événement s'archive (son historique reste). Un tournoi, un quiz ou un
+ * livre du mois qui y était lié est simplement détaché.
+ */
+export async function deleteDraftEvent(id: string, actorId: string): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "Event" WHERE id = ${id} FOR UPDATE`;
+    const event = await tx.event.findUnique({
+      where: { id },
+      select: {
+        title: true,
+        status: true,
+        publishedAt: true,
+        _count: { select: { registrations: true, payments: true } },
+      },
+    });
+    if (!event) throw new AppError("NOT_FOUND", "Événement introuvable.");
+    if (
+      event.status !== "DRAFT" ||
+      event.publishedAt ||
+      event._count.registrations > 0 ||
+      event._count.payments > 0
+    ) {
+      throw new AppError(
+        "CONFLICT",
+        "Seul un brouillon jamais publié, sans inscription, se supprime : archivez cet événement.",
+      );
+    }
+    await tx.event.delete({ where: { id } });
+    await audit(
+      {
+        actorId,
+        action: "event.deleted",
+        entityType: "Event",
+        entityId: id,
+        metadata: { title: event.title },
+      },
+      tx,
+    );
+  });
+}
+
 export async function archiveEvent(id: string, actorId: string): Promise<void> {
   await prisma.$transaction(async (tx) => {
     const event = await tx.event.findFirst({ where: { id, archivedAt: null } });

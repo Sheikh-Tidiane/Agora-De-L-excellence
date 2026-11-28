@@ -123,3 +123,15 @@ Playwright du parcours, contrôle visuel à 375 px et 1440 px, `docs/REGLES-METI
   avec une clé et un modèle fictifs).
 - Tests : `enabled.test.ts` (les deux cas, proxy et fournisseur), `assistant-route.test.ts`,
   parcours `e2e/assistant.spec.ts` (capture à 375 px de l'espace membre sans le lien).
+
+## Suppressions dans l'administration
+
+- Nouveaux boutons (confirmation, journal) : message de contact, demande d'adhésion en attente
+  ou refusée, article hors ligne, brouillon de rencontre jamais publié, brouillon de tournoi
+  vide, badge décerné à la main (motif), révocation de la carte d'un membre (action qui existait
+  sans bouton).
+- Correction : le bouton « Archiver » d'un tournoi apparaissait quand les résultats étaient
+  validés, cas que le serveur refuse ; il n'apparaît plus que lorsqu'il peut aboutir.
+- Tests : `admin-deletions.db.test.ts`, `memberships/requests.db.test.ts`, contact et badges en
+  base, matrice de sécurité des actions, parcours `e2e/suppressions-admin.spec.ts` (capture à
+  375 px du panneau d'un message).

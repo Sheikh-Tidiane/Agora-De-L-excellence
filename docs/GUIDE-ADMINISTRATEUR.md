@@ -130,6 +130,11 @@ depuis l'administration : la liste, avec un lien vers chaque page d'édition, es
   l'adresse.
 - Un membre a oublié son mot de passe : « Mot de passe oublié » sur la page de connexion.
 - Une carte de membre perdue ou partagée : le membre la remplace depuis sa carte (« Remplacer ma
-  carte ») ; l'ancienne cesse aussitôt d'être acceptée au scan. Il n'existe pas encore de bouton
-  pour qu'un responsable le fasse à sa place.
+  carte »), ou un responsable le fait depuis sa fiche (« Révoquer la carte de membre… », avec un
+  motif) ; l'ancienne cesse aussitôt d'être acceptée au scan.
+- Supprimer quelque chose : message indésirable, demande d'adhésion en attente ou refusée,
+  article hors ligne, brouillon de rencontre ou de tournoi jamais utilisé, badge décerné par
+  erreur. Le bouton (bordure rouge) demande toujours une confirmation. Ce qui a déjà servi
+  (rencontre publiée, encaissement, points…) ne se supprime pas : on l'archive, l'annule ou le
+  corrige. Détail : `docs/REGLES-METIER.md`, « Suppressions depuis l'administration ».
 - Sauvegardes : voir [`SAUVEGARDE.md`](SAUVEGARDE.md).

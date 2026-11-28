@@ -14,6 +14,7 @@ import {
 import {
   archiveEvent,
   createEvent,
+  deleteDraftEvent,
   removeRegistration,
   saveEventReport,
   setEventStatus,
@@ -71,6 +72,16 @@ export async function archiveEventAction(input: { id: string }): Promise<ActionR
   return runAction("events.archive", async () => {
     const actor = await requirePermission("events.manage");
     await archiveEvent(parseInput(idSchema, input).id, actor.id);
+    updateTag(cacheTags.events);
+    return undefined;
+  });
+}
+
+/** Supprime définitivement un brouillon jamais publié, sans inscription ni encaissement. */
+export async function deleteDraftEventAction(input: { id: string }): Promise<ActionResult> {
+  return runAction("events.deleteDraft", async () => {
+    const actor = await requirePermission("events.manage");
+    await deleteDraftEvent(parseInput(idSchema, input).id, actor.id);
     updateTag(cacheTags.events);
     return undefined;
   });

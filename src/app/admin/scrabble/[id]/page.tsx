@@ -96,7 +96,12 @@ async function Tournament({ params }: Pick<PageProps<"/admin/scrabble/[id]">, "p
 
       <div className="mb-8 flex flex-wrap items-center gap-3">
         <StatusPill tone={statusTones[t.status]}>{statusLabels[t.status]}</StatusPill>
-        <TournamentStatusActions tournamentId={t.id} status={t.status} validated={locked} />
+        <TournamentStatusActions
+          tournamentId={t.id}
+          status={t.status}
+          validated={locked}
+          deletable={t.status === "DRAFT" && t.participants.length === 0 && t.rounds.length === 0}
+        />
       </div>
 
       <div className="grid gap-12 xl:grid-cols-12 xl:gap-12">

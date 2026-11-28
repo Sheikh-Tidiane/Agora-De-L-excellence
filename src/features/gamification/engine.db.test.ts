@@ -18,6 +18,7 @@ const {
   setAttendancePointMode,
   updatePointRule,
 } = await import("@/features/gamification/service");
+const { revokeManualBadge } = await import("@/features/gamification/badges-service");
 const { measureCriteria } = await import("@/features/gamification/badges-service");
 const { listMemberTransactions, memberPointsTotal } =
   await import("@/features/gamification/rewards-service");
@@ -493,6 +494,41 @@ describe.skipIf(!reachable)("moteur de points (base réelle, transaction annulé
       ).rejects.toMatchObject({ code: "FORBIDDEN" });
       const held = await tx.userBadge.findFirstOrThrow({ where: { userId: m.id } });
       expect(held).toMatchObject({ awardedById: actor.id, reason: "Club de lecture au lycée" });
+    });
+  });
+
+  it("retrait d'un badge manuel : motif obligatoire, journal ; jamais un badge automatique ni le sien", async () => {
+    await inRollback(async (tx) => {
+      const [m, actor] = [await member(tx), await staff(tx)];
+      await awardManualBadge(
+        { userId: m.id, badgeCode: "ambassadeur_du_savoir", reason: "Attribué par erreur" },
+        actor.id,
+        tx,
+      );
+      const held = await tx.userBadge.findFirstOrThrow({ where: { userId: m.id } });
+      await expect(
+        revokeManualBadge({ id: held.id, reason: "" }, actor.id, tx),
+      ).rejects.toMatchObject({ code: "VALIDATION" });
+      // Le membre lui-même (s'il était responsable) ne retire pas son propre badge.
+      await expect(
+        revokeManualBadge({ id: held.id, reason: "Moi" }, m.id, tx),
+      ).rejects.toMatchObject({ code: "FORBIDDEN" });
+      await revokeManualBadge({ id: held.id, reason: "Mauvais membre" }, actor.id, tx);
+      expect(await tx.userBadge.count({ where: { userId: m.id } })).toBe(0);
+      const entry = await tx.auditLog.findFirstOrThrow({
+        where: { action: "badge.revoked", entityId: m.id },
+      });
+      expect(entry.metadata).toEqual({ badge: "ambassadeur_du_savoir", reason: "Mauvais membre" });
+      await expect(
+        revokeManualBadge({ id: held.id, reason: "Encore" }, actor.id, tx),
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
+
+      // Un badge automatique ne se retire pas.
+      const auto = await tx.badge.findFirstOrThrow({ where: { criterion: { not: "MANUAL" } } });
+      const owned = await tx.userBadge.create({ data: { userId: m.id, badgeId: auto.id } });
+      await expect(
+        revokeManualBadge({ id: owned.id, reason: "Essai" }, actor.id, tx),
+      ).rejects.toMatchObject({ code: "CONFLICT" });
     });
   });
 

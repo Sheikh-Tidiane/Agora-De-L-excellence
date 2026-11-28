@@ -6,12 +6,14 @@ import {
   rejectRequestSchema,
   requestIdsSchema,
   type MembershipRequestInput,
+  requestIdSchema,
 } from "@/features/memberships/schemas";
 import {
   approveMembershipRequest,
   purgeRejectedRequests,
   rejectMembershipRequest,
   submitMembershipRequest,
+  deleteMembershipRequest,
 } from "@/features/memberships/service";
 import { AppError, parseInput, runAction, toFailure, type ActionResult } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions";
@@ -77,5 +79,15 @@ export async function rejectRequestAction(input: {
     const actor = await requirePermission("memberships.review");
     const data = parseInput(rejectRequestSchema, input);
     return rejectMembershipRequest(data.id, data.reason, actor.id);
+  });
+}
+
+/** Supprime définitivement une demande en attente ou refusée (indésirable, doublon). */
+export async function deleteRequestAction(input: { id: string }): Promise<ActionResult> {
+  return runAction("memberships.delete", async () => {
+    const actor = await requirePermission("memberships.review");
+    const { id } = parseInput(requestIdSchema, input);
+    await deleteMembershipRequest(id, actor.id);
+    return undefined;
   });
 }

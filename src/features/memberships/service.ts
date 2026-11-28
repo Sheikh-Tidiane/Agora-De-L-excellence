@@ -220,6 +220,39 @@ export async function rejectMembershipRequest(
   }
 }
 
+/**
+ * Supprime définitivement une demande en attente ou refusée (indésirable, doublon, demande
+ * d'effacement). Jamais une demande acceptée : elle a créé le compte du membre. Aucun e-mail n'est
+ * envoyé ; le journal garde le geste, sans nom ni adresse.
+ */
+export async function deleteMembershipRequest(requestId: string, actorId: string): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "MembershipRequest" WHERE id = ${requestId} FOR UPDATE`;
+    const found = await tx.membershipRequest.findUnique({
+      where: { id: requestId },
+      select: { id: true, status: true },
+    });
+    if (!found) throw new AppError("NOT_FOUND", "Demande introuvable.");
+    if (found.status === "APPROVED") {
+      throw new AppError(
+        "CONFLICT",
+        "Une demande acceptée ne se supprime pas : elle a créé le compte du membre.",
+      );
+    }
+    await tx.membershipRequest.delete({ where: { id: found.id } });
+    await audit(
+      {
+        actorId,
+        action: "membership.request_deleted",
+        entityType: "MembershipRequest",
+        entityId: found.id,
+        metadata: { status: found.status },
+      },
+      tx,
+    );
+  });
+}
+
 /** Demandes refusées depuis plus de `months` mois : supprimées (REGLES-METIER n° 28). */
 export async function purgeRejectedRequests(months: number, now = new Date()): Promise<number> {
   const { count } = await prisma.membershipRequest.deleteMany({

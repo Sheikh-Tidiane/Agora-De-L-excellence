@@ -151,3 +151,48 @@ export async function awardManualBadge(
     return row;
   });
 }
+
+/**
+ * Retire un badge décerné à la main (erreur d'attribution), avec un motif consigné au journal. Les
+ * badges automatiques ne se retirent jamais (ils suivent les faits, voir plus haut). Un responsable
+ * ne retire pas un badge qui lui a été décerné.
+ */
+export async function revokeManualBadge(
+  input: { id: string; reason: string },
+  actorId: string,
+  db: Db = prisma,
+): Promise<void> {
+  const reason = input.reason.trim();
+  if (reason.length < 3) {
+    throw new AppError("VALIDATION", undefined, {
+      fieldErrors: { reason: "Indiquez le motif du retrait." },
+    });
+  }
+  await runInTransaction(db, async (tx) => {
+    const row = await tx.userBadge.findUnique({
+      where: { id: input.id },
+      select: { id: true, userId: true, badge: { select: { code: true, criterion: true } } },
+    });
+    if (!row) throw new AppError("NOT_FOUND", "Ce badge a déjà été retiré.");
+    if (row.badge.criterion !== "MANUAL") {
+      throw new AppError("CONFLICT", "Un badge obtenu automatiquement ne se retire pas.");
+    }
+    if (row.userId === actorId) {
+      throw new AppError(
+        "FORBIDDEN",
+        "Vous ne pouvez pas retirer un badge qui vous a été décerné.",
+      );
+    }
+    await tx.userBadge.delete({ where: { id: row.id } });
+    await audit(
+      {
+        actorId,
+        action: "badge.revoked",
+        entityType: "User",
+        entityId: row.userId,
+        metadata: { badge: row.badge.code, reason },
+      },
+      tx,
+    );
+  });
+}

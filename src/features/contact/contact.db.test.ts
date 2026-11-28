@@ -6,6 +6,7 @@ vi.mock("@/lib/prisma", async () => ({ prisma: (await import("@/test/real-db")).
 
 const {
   countNewContactMessages,
+  deleteContactMessage,
   purgeHandledContactMessages,
   recordContactMessage,
   setContactMessageStatus,
@@ -135,6 +136,28 @@ describe.skipIf(!reachable)("messages de contact (base réelle, transaction annu
       await expect(
         setContactMessageStatus("inexistant", "READ", actor.id, tx),
       ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    });
+  });
+
+  it("suppression définitive à la demande : message effacé, journal sans contenu", async () => {
+    setMailService(workingMail);
+    await inRollback(async (tx) => {
+      const actor = await responsable(tx);
+      const input = sample();
+      const { id } = await recordContactMessage(input, "club@test.localhost", tx);
+      await deleteContactMessage(id, actor.id, tx);
+      expect(await tx.contactMessage.findUnique({ where: { id } })).toBeNull();
+      const entry = await tx.auditLog.findFirstOrThrow({
+        where: { action: "contact.deleted", entityId: id },
+      });
+      expect(entry.actorId).toBe(actor.id);
+      const logged = JSON.stringify(entry.metadata);
+      for (const secret of [input.email, input.subject, input.message, input.name]) {
+        expect(logged).not.toContain(secret);
+      }
+      await expect(deleteContactMessage(id, actor.id, tx)).rejects.toMatchObject({
+        code: "NOT_FOUND",
+      });
     });
   });
 

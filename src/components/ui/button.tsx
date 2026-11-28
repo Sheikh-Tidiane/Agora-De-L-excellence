@@ -27,6 +27,9 @@ export const buttonVariants = cva(
         "contour-clair":
           "border border-ivoire/30 text-ivoire hover:border-ivoire hover:bg-ivoire/10",
         discret: "text-indigo hover:bg-indigo/5",
+        /** Suppression définitive : toujours précédée d'une confirmation. */
+        danger:
+          "border border-erreur/40 text-erreur hover:border-erreur hover:bg-erreur hover:text-blanc",
       },
       size: {
         md: "h-12 px-5 text-base",

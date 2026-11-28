@@ -3,7 +3,7 @@
 import { updateTag } from "next/cache";
 import { z } from "zod";
 import { articleSchema, articleStatusSchema, type ArticleInput } from "@/features/articles/schemas";
-import { saveArticle, setArticleStatus } from "@/features/articles/service";
+import { deleteArticle, saveArticle, setArticleStatus } from "@/features/articles/service";
 import { cacheTags } from "@/lib/cache-tags";
 import { parseInput, runAction, type ActionResult } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions";
@@ -35,5 +35,16 @@ export async function setArticleStatusAction(input: {
     const result = await setArticleStatus(id, status);
     updateTag(cacheTags.articles);
     return result;
+  });
+}
+
+/** Supprime définitivement un article qui n'est pas en ligne (brouillon ou archivé). */
+export async function deleteArticleAction(input: { id: string }): Promise<ActionResult> {
+  return runAction("articles.delete", async () => {
+    const actor = await requirePermission("articles.manage");
+    const { id } = parseInput(z.object({ id: z.string().min(1).max(40) }), input);
+    await deleteArticle(id, actor.id);
+    updateTag(cacheTags.articles);
+    return undefined;
   });
 }

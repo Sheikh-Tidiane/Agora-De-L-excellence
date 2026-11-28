@@ -9,6 +9,7 @@ import { useAdminAction } from "@/components/admin/use-admin-action";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   archiveEventAction,
+  deleteDraftEventAction,
   promoteFromWaitlistAction,
   removeRegistrationAction,
   setEventStatusAction,
@@ -48,10 +49,15 @@ export function EventStatusPanel({
   eventId,
   status,
   slug,
+  title,
+  deletable,
 }: {
   eventId: string;
   status: EventStatusCode;
   slug: string;
+  title: string;
+  /** Brouillon jamais publié, sans inscription ni encaissement. */
+  deletable: boolean;
 }) {
   const router = useRouter();
   const { run, pending, toast } = useAdminAction();
@@ -100,6 +106,26 @@ export function EventStatusPanel({
         >
           Archiver l’événement
         </Button>
+        {deletable ? (
+          <Button
+            variant="danger"
+            disabled={pending}
+            onClick={() => {
+              if (
+                !window.confirm(
+                  `Supprimer définitivement le brouillon « ${title} » ? Cette action est irréversible.`,
+                )
+              ) {
+                return;
+              }
+              void run(() => deleteDraftEventAction({ id: eventId }), {
+                onSuccess: () => router.push("/admin/events"),
+              });
+            }}
+          >
+            Supprimer le brouillon
+          </Button>
+        ) : null}
       </div>
       {toast}
     </section>

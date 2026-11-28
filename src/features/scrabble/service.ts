@@ -11,6 +11,7 @@
  */
 export {
   archiveTournament,
+  deleteDraftTournament,
   createTournament,
   setTournamentStatus,
   updateTournament,

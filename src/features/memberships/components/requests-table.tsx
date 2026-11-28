@@ -8,7 +8,11 @@ import { useAdminAction } from "@/components/admin/use-admin-action";
 import { EmptyState } from "@/components/shared/states";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/field";
-import { approveRequestsAction, rejectRequestAction } from "@/features/memberships/actions";
+import {
+  approveRequestsAction,
+  deleteRequestAction,
+  rejectRequestAction,
+} from "@/features/memberships/actions";
 import {
   ageRangeLabels,
   interestLabels,
@@ -126,6 +130,20 @@ export function RequestsTable({
       onSuccess: close,
     });
 
+  const remove = (row: { id: string; firstName: string; lastName: string }) => {
+    if (
+      !window.confirm(
+        `Supprimer définitivement la demande de ${row.firstName} ${row.lastName} ? Aucun e-mail n’est envoyé. Cette action est irréversible.`,
+      )
+    ) {
+      return;
+    }
+    void run(() => deleteRequestAction({ id: row.id }), {
+      success: "Demande supprimée.",
+      onSuccess: close,
+    });
+  };
+
   return (
     <>
       <DataTable
@@ -199,10 +217,10 @@ export function RequestsTable({
                 </Button>
               </div>
             ) : (
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button
                   variant="action"
-                  className="flex-1"
+                  className="flex-1 max-sm:basis-full"
                   disabled={pending}
                   onClick={() => void approve([open.id])}
                 >
@@ -211,8 +229,15 @@ export function RequestsTable({
                 <Button variant="contour" disabled={pending} onClick={() => setRejecting(true)}>
                   Refuser
                 </Button>
+                <Button variant="danger" disabled={pending} onClick={() => remove(open)}>
+                  Supprimer
+                </Button>
               </div>
             )
+          ) : open?.status === "REJECTED" ? (
+            <Button variant="danger" disabled={pending} onClick={() => remove(open)}>
+              Supprimer la demande
+            </Button>
           ) : undefined
         }
       >

@@ -117,6 +117,19 @@ export async function archiveTournamentAction(input: {
   );
 }
 
+/** Supprime définitivement un brouillon de tournoi sans joueur ni manche. */
+export async function deleteDraftTournamentAction(input: {
+  tournamentId: string;
+}): Promise<ActionResult> {
+  return guarded(
+    "scrabble.deleteDraft",
+    "tournaments.manage",
+    tournamentIdSchema,
+    input,
+    (data, actorId) => scrabble.deleteDraftTournament(data.tournamentId, actorId),
+  );
+}
+
 // --- Joueurs et équipes ---
 
 export async function addParticipantAction(

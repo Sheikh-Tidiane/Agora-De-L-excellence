@@ -28,6 +28,7 @@ async function EventAdmin({ params }: Pick<PageProps<"/admin/events/[id]">, "par
     prisma.event.findFirst({
       where: { id, archivedAt: null },
       include: {
+        _count: { select: { payments: true } },
         registrations: {
           orderBy: { createdAt: "asc" },
           include: {
@@ -116,7 +117,19 @@ async function EventAdmin({ params }: Pick<PageProps<"/admin/events/[id]">, "par
         </div>
         <div className="xl:col-span-4">
           <div className="flex flex-col gap-5 xl:sticky xl:top-24">
-            <EventStatusPanel eventId={event.id} status={event.status} slug={event.slug} />
+            <EventStatusPanel
+              eventId={event.id}
+              status={event.status}
+              slug={event.slug}
+              title={event.title}
+              // Brouillon jamais publié, sans inscription ni encaissement : il se supprime.
+              deletable={
+                event.status === "DRAFT" &&
+                !event.publishedAt &&
+                event.registrations.length === 0 &&
+                event._count.payments === 0
+              }
+            />
             <div className="rounded-feuille bg-blanc p-5">
               <p className="petit text-gris">Places occupées</p>
               <p className="mt-1 font-serif text-[2.5rem] leading-none tabular-nums">

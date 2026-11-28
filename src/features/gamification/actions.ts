@@ -6,7 +6,9 @@ import {
   manualBadgeSchema,
   pointRuleSchema,
   reverseTransactionSchema,
+  revokeBadgeSchema,
 } from "@/features/gamification/schemas";
+import { revokeManualBadge } from "@/features/gamification/badges-service";
 import {
   awardManualBadge,
   grantManualPoints,
@@ -52,6 +54,18 @@ export async function awardManualBadgeAction(input: {
   return runAction("badges.award", async () => {
     const actor = await requirePermission("badges.award");
     await awardManualBadge(parseInput(manualBadgeSchema, input), actor.id);
+    return undefined;
+  });
+}
+
+/** Retire un badge décerné à la main (erreur d'attribution), avec un motif. */
+export async function revokeManualBadgeAction(input: {
+  id: string;
+  reason: string;
+}): Promise<ActionResult> {
+  return runAction("badges.revoke", async () => {
+    const actor = await requirePermission("badges.award");
+    await revokeManualBadge(parseInput(revokeBadgeSchema, input), actor.id);
     return undefined;
   });
 }

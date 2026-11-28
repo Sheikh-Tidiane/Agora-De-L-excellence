@@ -96,6 +96,13 @@ export const scrabbleCases: Case[] = [
     badIds("tournamentId"),
   ),
   c(
+    "deleteDraftTournamentAction",
+    scrabble.deleteDraftTournamentAction,
+    manage,
+    { tournamentId: ID },
+    badIds("tournamentId"),
+  ),
+  c(
     "addParticipantAction",
     scrabble.addParticipantAction,
     manage,

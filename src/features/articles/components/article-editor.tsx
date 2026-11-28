@@ -9,7 +9,11 @@ import { TextField, TextareaField } from "@/components/shared/form-fields";
 import { useActionForm } from "@/components/shared/use-action-form";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/features/auth/components/form-parts";
-import { saveArticleAction, setArticleStatusAction } from "@/features/articles/actions";
+import {
+  deleteArticleAction,
+  saveArticleAction,
+  setArticleStatusAction,
+} from "@/features/articles/actions";
 import {
   articleSchema,
   articleStatusLabels,
@@ -198,6 +202,26 @@ export function ArticleEditor({
                 onClick={() => setStatus("DRAFT", "Article restauré en brouillon.")}
               >
                 Restaurer en brouillon
+              </Button>
+            ) : null}
+            {article && article.status !== "PUBLISHED" ? (
+              <Button
+                variant="danger"
+                disabled={acting || pending}
+                onClick={() => {
+                  if (
+                    !window.confirm(
+                      `Supprimer définitivement l’article « ${title} » ? Cette action est irréversible.`,
+                    )
+                  ) {
+                    return;
+                  }
+                  void run(() => deleteArticleAction({ id: article.id }), {
+                    onSuccess: () => router.push("/admin/articles"),
+                  });
+                }}
+              >
+                Supprimer
               </Button>
             ) : null}
           </div>

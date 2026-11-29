@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { linkFromEmail } from "./support/mailpit";
-import { randomClient, testUser } from "./support/parcours";
+import { createOpenEvent, randomClient, testUser } from "./support/parcours";
 
 /**
  * Cohérence du site selon le visiteur (docs/AUDIT-VISITEURS.md) : un parcours par type de
@@ -13,17 +13,27 @@ test.use({ extraHTTPHeaders: randomClient() });
 
 type Kind = "visitor" | "member-unpaid" | "member" | "staff";
 
-const LAUNCH = "/events/lancement-de-l-agora";
-const PAGES = [
+/** Rencontre ouverte au public, créée pour ce fichier (le lancement, reporté, est en brouillon). */
+const OPEN_EVENT_TITLE = `E2E-Visiteurs-${Date.now()}`;
+let LAUNCH = "";
+const PAGES = () => [
   "/",
   "/about",
   "/activities",
+  "/programme-inter-ecoles",
   "/events",
   LAUNCH,
   "/charte",
   "/contact",
   "/membership",
 ];
+
+test.beforeAll(() => {
+  LAUNCH = createOpenEvent(OPEN_EVENT_TITLE);
+});
+test.afterAll(() => {
+  testUser("delete-events", OPEN_EVENT_TITLE);
+});
 
 /** Appels à adhérer et à se connecter : jamais pour quelqu'un de connecté. */
 const VISITOR_ONLY = [
@@ -105,7 +115,7 @@ async function visibleActions(page: Page) {
 
 async function tour(page: Page, kind: Kind) {
   const signedIn = kind !== "visitor";
-  for (const path of PAGES) {
+  for (const path of PAGES()) {
     await page.goto(path);
     await expect(page.locator("h1").first()).toBeVisible();
     // Le contenu qui dépend du visiteur est arrivé : plus aucun repli invisible dans la page.

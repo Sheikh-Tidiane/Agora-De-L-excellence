@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Request } from "@playwright/test";
-import { randomClient, signInAsAdmin, testUser } from "./support/parcours";
+import { createOpenEvent, randomClient, signInAsAdmin, testUser } from "./support/parcours";
 
 /**
  * Requêtes forgées : ce que le serveur fait d'une Server Action appelée sans passer par le
@@ -99,7 +99,9 @@ for (const forgery of forgeries) {
 }
 
 test("inscription d’un invité forgée : rencontre inconnue, nom vidé", async ({ page }) => {
-  await page.goto("/events/lancement-de-l-agora");
+  // Rencontre ouverte au public créée pour ce test (le lancement, reporté, est en brouillon).
+  const title = `E2E-Forge-${Date.now()}`;
+  await page.goto(createOpenEvent(title));
   const form = page.locator("#inscription");
   await form.getByLabel("Prénom et nom").fill("Awa Forge");
   await form.getByLabel("Adresse e-mail").fill(`forge-invite-${Date.now()}@e2e.agora.test`);
@@ -118,6 +120,7 @@ test("inscription d’un invité forgée : rencontre inconnue, nom vidé", async
   await expect(form.getByText("Indiquez votre prénom et votre nom.")).toBeVisible();
   expect(wasForged()).toBe(true);
   await expect(form.getByText(/Presque fini/)).toHaveCount(0);
+  testUser("delete-events", title);
 });
 
 test("action d’administration rejouée par un rôle insuffisant, puis sans session", async ({

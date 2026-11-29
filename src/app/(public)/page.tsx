@@ -5,7 +5,7 @@ import { ActivitiesSection } from "@/features/home/components/activities-section
 import { Dimensions } from "@/features/home/components/dimensions";
 import { EventsSection } from "@/features/home/components/events-section";
 import { Hero } from "@/features/home/components/hero";
-import { LaunchSection } from "@/features/home/components/launch-section";
+import { SchoolsSection } from "@/features/home/components/schools-section";
 import { LibrarySection } from "@/features/home/components/library-section";
 import { MembershipCall } from "@/features/home/components/membership-call";
 import { NewsSection } from "@/features/home/components/news-section";
@@ -39,7 +39,8 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(organization) }}
       />
       <Hero />
-      <LaunchSection />
+      {/* Le lancement est reporté : le programme inter-écoles prend sa place. */}
+      <SchoolsSection />
       <Dimensions />
       <LibrarySection />
       <ActivitiesSection />

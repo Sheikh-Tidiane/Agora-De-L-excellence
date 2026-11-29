@@ -3,6 +3,7 @@ import * as auth from "@/features/auth/actions";
 import * as contact from "@/features/contact/actions";
 import * as events from "@/features/events/actions";
 import * as feedback from "@/features/feedback/actions";
+import * as schools from "@/features/schools/actions";
 import * as memberships from "@/features/memberships/actions";
 import type { ActionResult } from "@/lib/errors";
 import { ID, withProto } from "@/test/security-cases";
@@ -27,6 +28,18 @@ const contactValid = {
   email: "awa@exemple.test",
   subject: "Une question sur les rencontres",
   message: "Bonjour, à quelle heure commencent les rencontres ?",
+  website: "",
+};
+export const schoolValid = {
+  schoolName: "Lycée Seydina Limamou Laye",
+  schoolType: "LYCEE",
+  city: "Guédiawaye",
+  contactName: "Awa Diop",
+  contactRole: "Professeure de français",
+  phone: "77 123 45 67",
+  email: "awa@exemple.test",
+  studentCount: "40",
+  message: "",
   website: "",
 };
 const guestValid = { eventId: ID, name: "Awa Diop", email: "awa@exemple.test" };
@@ -74,6 +87,7 @@ const f = {
   contact: "src/features/contact/actions.ts",
   events: "src/features/events/actions.ts",
   feedback: "src/features/feedback/actions.ts",
+  schools: "src/features/schools/actions.ts",
   memberships: "src/features/memberships/actions.ts",
 };
 
@@ -186,6 +200,21 @@ export const publicCases: PublicCase[] = [
       "commentaire géant": { token: TOKEN, rating: 4, comment: "x".repeat(5001) },
     },
   ),
+  publicCase(`${f.schools}#sendSchoolRequestAction`, schools.sendSchoolRequestAction, schoolValid, {
+    "type inconnu": { ...schoolValid, schoolType: "UNIVERSITE" },
+    "nom manquant": { ...schoolValid, schoolName: "" },
+    "nom avec saut de ligne (en-tête forgé)": {
+      ...schoolValid,
+      schoolName: "Lycée\r\nBcc: tiers@exemple.test",
+    },
+    "téléphone invalide": { ...schoolValid, phone: "12" },
+    "adresse e-mail invalide": { ...schoolValid, email: "awa@" },
+    "élèves : négatif": { ...schoolValid, studentCount: "-3" },
+    "élèves : décimal": { ...schoolValid, studentCount: "12.5" },
+    "élèves : géant": { ...schoolValid, studentCount: "999999" },
+    "message géant": { ...schoolValid, message: "x".repeat(2001) },
+    "fonction : objet": { ...schoolValid, contactRole: { not: "" } },
+  }),
 ];
 
 /** Publique et sans entrée : fermer une session ne donne accès à rien (voir le commentaire de l'action). */

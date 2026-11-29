@@ -37,6 +37,19 @@ que les rubriques de son rôle ; un même compte peut cumuler plusieurs rôles. 
    fiche du membre.
 4. **QR d’adhésion** : un QR code à imprimer, qui mène au formulaire d'adhésion.
 
+## 2 bis. Programme inter-écoles (établissements)
+
+1. **Établissements** (rubrique sous Messages, avec le nombre de nouvelles demandes) : les écoles,
+   collèges et lycées qui ont rempli « Mon établissement veut participer » sur le site.
+2. Ouvrir une demande : établissement, contact, téléphone, e-mail, nombre d'élèves, message.
+   **Écrire au contact** ou **Appeler**.
+3. Suivre la demande avec son statut : **Contactée**, puis **Partenaire** ou **Sans suite** (une
+   demande sans suite est supprimée douze mois plus tard). **Supprimer** retire une demande
+   indésirable.
+4. Le lancement est reporté : l'événement « Lancement de L’Agora de l’Excellence » reste en
+   brouillon dans Événements. Le moment venu, fixer la date et le lieu, décocher « Date
+   provisoire » et le publier.
+
 ## 3. Membres et encaissements
 
 - **Membres** : rechercher, ouvrir une fiche (panneau latéral), corriger nom et e-mail,

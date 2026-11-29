@@ -78,6 +78,19 @@ Rôles cumulables, moindre privilège. Source : `src/lib/permissions/catalog.ts`
 | Suppression  | Un message traité est supprimé 12 mois après son traitement (`handledAt`) ; le rouvrir remet le délai à zéro. Purge lancée à chaque changement de statut, comme celle des demandes refusées                           | `src/config/rules.ts` (`contact.handledRetentionMonths`) | Appliquée (testée en base) |
 | Robots       | Champ piège rempli : rien n'est enregistré ni envoyé ; limite de débit `contact.ip` avant tout accès à la base                                                                                                        | `src/features/contact/actions.ts`                        | Appliquée                  |
 
+## Programme inter-écoles
+
+Lancement reporté (comité, 29/11/2026) : le club va d'abord à la rencontre des écoles, collèges et lycées ; le lancement deviendra un événement inter-écoles avec une grande finale de Génie en herbe (`docs/CONTENUS-CLUB.md`, § 8 et 8 ter). L'événement de lancement est en brouillon (migration `20261204100000_lancement_reporte`) : ni date ni lieu publiés.
+
+| Règle          | Valeur                                                                                                                                                                                                                                             |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page publique  | `/programme-inter-ecoles` : la démarche (partenariats, équipes par établissement, activités préparatoires et phases de sélection, grande finale de Génie en herbe), puis le formulaire. Bloc de l'accueil à la place du lancement                  |
+| Formulaire     | « Mon établissement veut participer » : nom et type (école, collège, lycée, autre), ville ou commune, nom et fonction du contact, téléphone, e-mail, nombre approximatif d'élèves (facultatif, 1 à 20 000), message (facultatif, 2 000 caractères) |
+| Envoi          | Enregistré (`SchoolRequest`) même si l'e-mail au club échoue ; e-mail au club (réponse adressée au contact). Champ piège pour les robots. Limite `schools.ip` : 5 demandes par heure et par adresse IP, comme le contact                           |
+| Suivi          | Administration › Établissements (permission `contact.manage`, comme la messagerie) : statut nouvelle, contactée, partenaire, sans suite ; chaque changement tracé au journal (sans contenu) ; suppression possible                                 |
+| Conservation   | Une demande « sans suite » est supprimée 12 mois après ce statut (`schools.declinedRetentionMonths`) ; purge lancée à chaque changement de statut                                                                                                  |
+| Hors périmètre | Équipes, phases de sélection et compétition : format à décider par le comité ; rien n'est construit ni annoncé                                                                                                                                     |
+
 ## Cotisations
 
 Source : `docs/CONTENUS-CLUB.md` (sections 7 et 9), décision du comité de pilotage, novembre 2026. Remplace le défaut « adhésion gratuite » du point n° 6. État : appliquée (parcours Playwright `e2e/contenus.spec.ts`).
@@ -125,7 +138,7 @@ Précisions de mise en œuvre :
 | Durée        | Deux heures au maximum                                                                     |
 | À distance   | Lien de visio facultatif par événement, visible des seuls membres inscrits                 |
 | Jour, heure  | Non communiqués : non affichés                                                             |
-| Lieu         | Non communiqué : non affiché (« à confirmer » pour le lancement uniquement)                |
+| Lieu         | Non communiqué : « Lieu à confirmer »                                                      |
 | Compte rendu | Rédigé par un responsable sur un événement passé ; visible sur sa page et dans `/archives` |
 
 ### Statistiques
@@ -223,8 +236,8 @@ Le libellé affiché vient d'une configuration, pas du code des pages.
   garantit (`Event.activities`, contrainte `Event_activities_check`).
 - Sur le site, la rencontre paraît **sous chacune de ses activités** : page Activités, filtre
   d'activité de l'agenda (`/events`) et des Archives. Sa fiche les affiche toutes.
-- Le lancement du 16 janvier 2027 : présentation du club (« Vie du club », principale), Rendez-vous
-  lecture et Génies du soir.
+- Le lancement (reporté, date à fixer ; en brouillon) : présentation du club (« Vie du club »,
+  principale), Rendez-vous lecture et Génies du soir.
 - Un quiz se rattache à une rencontre qui compte les Génies du soir parmi ses activités ; un tournoi,
   à une rencontre qui compte une activité Scrabble.
 

@@ -67,6 +67,8 @@ import { prisma } from "@/lib/prisma";
 //     Inscriptions confirmées 3 jours plus tôt (avant l'ouverture de la fenêtre du rappel).
 //   tsx e2e/support/test-user.ts send-event-reminders E2E-<début du titre>
 //     Lance l'envoi des rappels pour ces seules rencontres ; affiche le bilan en JSON.
+//   tsx e2e/support/test-user.ts delete-school-requests E2E-<début du nom>
+//     Supprime les demandes d'établissement de test (programme inter-écoles).
 //   tsx e2e/support/test-user.ts delete <email>
 //     Supprime le compte de test, sa demande d'adhésion, ses adhésions et ses encaissements.
 /** Réglages des paiements à distance, sauvegardés puis restaurés par e2e/carte-a-distance.spec.ts. */
@@ -96,6 +98,7 @@ async function main() {
         "create-waitlist-event",
         "create-feedback-event",
         "create-draft-article",
+        "delete-school-requests",
         "create-draft-tournament",
         "send-feedback-requests",
         "backdate-registrations",
@@ -373,6 +376,9 @@ async function main() {
     const where = { title: { startsWith: email } };
     await prisma.payment.deleteMany({ where: { event: where } });
     await prisma.event.deleteMany({ where });
+  } else if (command === "delete-school-requests" && email?.startsWith("E2E-")) {
+    // Demandes d'établissement envoyées par un parcours (nom « E2E-… »).
+    await prisma.schoolRequest.deleteMany({ where: { schoolName: { startsWith: email } } });
   } else if (command === "delete-committee" && email?.startsWith("E2E-")) {
     await prisma.committeeMember.deleteMany({ where: { name: { startsWith: email } } });
   } else if (command === "create-content" && email?.startsWith("E2E-")) {

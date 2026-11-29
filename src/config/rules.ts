@@ -14,6 +14,8 @@ export const rules = {
   "membership.rejectedRetentionMonths": 12,
   /** Un message de contact traité est supprimé après ce délai, en mois. */
   "contact.handledRetentionMonths": 12,
+  /** Une demande d'établissement « sans suite » est supprimée après ce délai, en mois. */
+  "schools.declinedRetentionMonths": 12,
   /**
    * Délai de grâce pour régler la carte de membre, en jours après l'acceptation de l'adhésion.
    * Rappels : 7 jours après l'acceptation, puis 3 jours avant la fin du délai.

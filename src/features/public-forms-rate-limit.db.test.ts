@@ -40,6 +40,18 @@ vi.mock("@/lib/mail", () => ({
 const { submitMembershipRequestAction } = await import("@/features/memberships/actions");
 const { registerGuestAction } = await import("@/features/events/actions");
 const { sendContactMessageAction } = await import("@/features/contact/actions");
+const { sendSchoolRequestAction } = await import("@/features/schools/actions");
+const schoolValid = {
+  schoolName: "Lycée de test",
+  schoolType: "LYCEE",
+  city: "Pikine",
+  contactName: "Awa Diop",
+  contactRole: "Professeure",
+  phone: "77 123 45 67",
+  studentCount: "30",
+  message: "",
+  website: "",
+};
 const { rateLimitKey, rateLimits } = await import("@/lib/rate-limit");
 
 const reachable = await databaseReachable();
@@ -71,6 +83,7 @@ describe.skipIf(!reachable)("formulaires publics : limites de débit", () => {
   afterAll(async () => {
     await db.membershipRequest.deleteMany({ where: { email: { endsWith: `@${domain}` } } });
     await db.contactMessage.deleteMany({ where: { email: { endsWith: `@${domain}` } } });
+    await db.schoolRequest.deleteMany({ where: { email: { endsWith: `@${domain}` } } });
     await db.rateLimit.deleteMany({ where: { key: { in: keys } } });
     await db.$disconnect();
   });
@@ -152,6 +165,24 @@ describe.skipIf(!reachable)("formulaires publics : limites de débit", () => {
       expect(r.ok ? "ok" : r.code).not.toBe("RATE_LIMITED");
     }
     const sixth = await sendContactMessageAction({ ...message, email: email("contact-6") });
+    expect(sixth).toMatchObject({ ok: false, code: "RATE_LIMITED" });
+  });
+
+  it("programme inter-écoles : même limite que le contact, 5 demandes par heure et par IP", async () => {
+    freshIp();
+    for (let i = 1; i <= 5; i++) {
+      const r = await sendSchoolRequestAction({
+        ...schoolValid,
+        email: email(`ecole-${i}`),
+      } as never);
+      expect(r).toMatchObject({ ok: true });
+    }
+    const saved = await db.schoolRequest.count({ where: { email: { endsWith: `@${domain}` } } });
+    expect(saved).toBe(5);
+    const sixth = await sendSchoolRequestAction({
+      ...schoolValid,
+      email: email("ecole-6"),
+    } as never);
     expect(sixth).toMatchObject({ ok: false, code: "RATE_LIMITED" });
   });
 });

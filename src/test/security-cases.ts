@@ -11,6 +11,7 @@ import { eventTypeCodes } from "@/features/events/rules";
 import * as library from "@/features/library/actions";
 import * as members from "@/features/members/actions";
 import * as memberCard from "@/features/members/card-actions";
+import * as schools from "@/features/schools/actions";
 import * as profile from "@/features/members/profile-actions";
 import * as readings from "@/features/readings/actions";
 import * as memberships from "@/features/memberships/actions";
@@ -731,6 +732,24 @@ export const protectedCases: ProtectedCase[] = [
   protectedCase(
     `${f.contact}#deleteContactMessageAction`,
     contact.deleteContactMessageAction,
+    ["contact.manage"],
+    { id: ID },
+    badIds("id"),
+  ),
+  protectedCase(
+    "src/features/schools/actions.ts#setSchoolRequestStatusAction",
+    schools.setSchoolRequestStatusAction,
+    ["contact.manage"],
+    { id: ID, status: "PARTNER" },
+    {
+      ...badIds("id", { status: "PARTNER" }),
+      "statut inconnu": { id: ID, status: "ARCHIVED" },
+      "statut en minuscules": { id: ID, status: "partner" },
+    },
+  ),
+  protectedCase(
+    "src/features/schools/actions.ts#deleteSchoolRequestAction",
+    schools.deleteSchoolRequestAction,
     ["contact.manage"],
     { id: ID },
     badIds("id"),

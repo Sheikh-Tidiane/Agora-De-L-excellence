@@ -264,3 +264,45 @@ export function contactEmail(input: {
   });
   return { ...mail, replyTo: input.email };
 }
+
+/** Programme inter-écoles : un établissement demande à participer (e-mail au club). */
+export function schoolRequestEmail(input: {
+  to: string;
+  schoolName: string;
+  schoolType: string;
+  city: string;
+  contactName: string;
+  contactRole: string;
+  phone: string;
+  email: string;
+  studentCount: number | null;
+  message: string | null;
+}): MailMessage & { replyTo: string } {
+  const types: Record<string, string> = {
+    ECOLE: "École",
+    COLLEGE: "Collège",
+    LYCEE: "Lycée",
+    AUTRE: "Autre établissement",
+  };
+  const mail = build(input.to, `[Inter-écoles] ${input.schoolName} (${input.city})`, {
+    preheader: `${types[input.schoolType] ?? "Établissement"} · ${input.contactName}`,
+    surtitre: "Programme inter-écoles",
+    title: `${input.schoolName} veut participer`,
+    paragraphs: [
+      `${types[input.schoolType] ?? "Établissement"} · ${input.city}`,
+      `Contact : ${input.contactName}, ${input.contactRole}`,
+      `Téléphone : ${input.phone} · E-mail : ${input.email}`,
+      input.studentCount
+        ? `Élèves intéressés : environ ${input.studentCount}`
+        : "Élèves intéressés : non précisé",
+      ...(input.message
+        ? input.message.split(/\n{2,}/).map((p) => p.replace(/\n/g, " ").trim())
+        : []),
+    ],
+    notes: [
+      "La demande est aussi dans l’administration, rubrique Établissements : suivez-la avec son statut.",
+      "Répondez directement à ce message pour écrire au contact de l’établissement.",
+    ],
+  });
+  return { ...mail, replyTo: input.email };
+}

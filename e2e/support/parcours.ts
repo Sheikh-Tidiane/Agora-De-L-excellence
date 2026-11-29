@@ -13,6 +13,23 @@ export function testUser(...args: string[]) {
   });
 }
 
+/**
+ * Rencontre d'essai publiée et ouverte au public (formulaire invité), dans `hours` heures : pour
+ * les parcours qui ont besoin d'une rencontre ouverte (le lancement, reporté, n'en est plus une).
+ * Renvoie son adresse publique ; à effacer ensuite avec `testUser("delete-events", title)`.
+ * Titre sans espace (« E2E-… ») : il passe par la ligne de commande.
+ */
+export function createOpenEvent(title: string, hours = 72): string {
+  return execFileSync(
+    "pnpm",
+    ["exec", "tsx", "e2e/support/test-user.ts", "create-reminder-event", title, String(hours)],
+    { encoding: "utf8", shell: true },
+  )
+    .trim()
+    .split("\n")
+    .pop()!;
+}
+
 /** Adresse IP propre à chaque fichier de test : les limites de débit ne se croisent pas. */
 export const randomClient = () => ({
   "x-forwarded-for": `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}`,

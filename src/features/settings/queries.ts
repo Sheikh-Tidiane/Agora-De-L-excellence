@@ -63,6 +63,8 @@ const actionLabels: Record<AuditAction, string> = {
   "settings.updated": "Paramètres modifiés",
   "contact.status_changed": "Statut d’un message de contact modifié",
   "contact.deleted": "Message de contact supprimé",
+  "school_request.status_changed": "Statut d’une demande d’établissement modifié",
+  "school_request.deleted": "Demande d’établissement supprimée",
   "membership.request_deleted": "Demande d’adhésion supprimée",
   "badge.revoked": "Badge retiré",
   "article.deleted": "Brouillon d’article supprimé",

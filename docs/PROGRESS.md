@@ -148,3 +148,18 @@ Playwright du parcours, contrôle visuel à 375 px et 1440 px, `docs/REGLES-METI
   `/member/tournois` (redirections depuis `/scrabble`).
 - Tests : `chess-ranking.test.ts`, `echecs.db.test.ts`, matrice de sécurité, parcours
   `e2e/tournois-echecs.spec.ts` (captures 375 et 1440 px dans `docs/captures/tournois/`).
+
+## Lancement reporté et programme inter-écoles
+
+- Lancement reporté (date à fixer) : événement repassé en brouillon par la migration
+  `20261204100000_lancement_reporte` (date provisoire, lieu à confirmer), plus semé ; script
+  `scripts/lancement-reporte.ts` pour vérifier une base. Plus aucune mention du 16 janvier 2027
+  ni du Foyer des jeunes de Yeumbeul Nord sur le site, dans les e-mails ni dans le seed.
+- Page `/programme-inter-ecoles` (démarche en quatre temps, formulaire « Mon établissement veut
+  participer ») ; demandes enregistrées (`SchoolRequest`, migration
+  `20261204100100_programme_inter_ecoles`), e-mail au club, limite de 5 par heure et par IP.
+- Administration › Établissements : statuts nouvelle, contactée, partenaire, sans suite ; journal ;
+  suppression ; purge des demandes sans suite après 12 mois. Accueil : bloc du programme à la
+  place du lancement. Équipes et compétition : non construites (format à décider).
+- Tests : `schools.db.test.ts`, limites de débit, matrice de sécurité, parcours
+  `e2e/programme-inter-ecoles.spec.ts` (captures 375 et 1440 px dans `docs/captures/inter-ecoles/`).

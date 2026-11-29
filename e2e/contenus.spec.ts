@@ -40,23 +40,23 @@ async function shot(page: Page, name: string, widths = [1440, 1280, 375]) {
   await page.setViewportSize({ width: 1440, height: 900 });
 }
 
-test("l’accueil porte le slogan, le lancement, les trois dimensions et les cinq activités", async ({
+test("l’accueil porte le slogan, le programme inter-écoles, les trois dimensions et les cinq activités", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(h1(page)).toContainText("Le savoir comme flamme");
   await expect(h1(page)).toContainText("l’excellence comme ambition");
+  // Lancement reporté (date à fixer) : le programme inter-écoles prend sa place, et ni la date ni
+  // le lieu abandonnés ne paraissent.
   await expect(
     page.getByRole("heading", { level: 2, name: "Lancement de L’Agora de l’Excellence" }),
+  ).toHaveCount(0);
+  const programme = page.getByRole("region", { name: "L’Agora va à la rencontre des écoles." });
+  await expect(
+    programme.getByText(/grande finale inter-écoles de Génie en herbe/).first(),
   ).toBeVisible();
-  // Date et lieu du lancement confirmés par le comité : ni « Date provisoire » ni « Lieu à confirmer »
-  // dans sa section (les autres rencontres, elles, peuvent encore attendre leur lieu).
-  const lancement = page.locator("section", {
-    has: page.getByRole("heading", { level: 2, name: "Lancement de L’Agora de l’Excellence" }),
-  });
-  await expect(lancement.getByText("Foyer des jeunes de Yeumbeul Nord").first()).toBeVisible();
-  await expect(lancement.getByText("Date provisoire")).toHaveCount(0);
-  await expect(lancement.getByText("Lieu à confirmer")).toHaveCount(0);
+  await expect(programme.getByRole("link", { name: "Découvrir le programme" })).toBeVisible();
+  await expect(page.getByText(/16 janvier 2027|Yeumbeul/)).toHaveCount(0);
   for (const dimension of ["Culturelle", "Intellectuelle", "Sociale"]) {
     await expect(page.getByRole("heading", { name: `Dimension ${dimension}` })).toBeVisible();
   }
@@ -103,11 +103,11 @@ test("le club, les activités, la charte et les archives disent ce que dit le co
   await page.goto("/archives");
   await expect(h1(page)).toHaveText("La mémoire des rencontres.");
 
-  await page.goto("/events/lancement-de-l-agora");
-  await expect(page.getByText("16 h 30 – 17 h 00")).toBeVisible();
-  await expect(page.getByText("Accueil des participants")).toBeVisible();
-  await expect(page.getByText("samedi 16 janvier 2027", { exact: true })).toBeVisible();
-  await expect(page.getByText("Foyer des jeunes de Yeumbeul Nord").first()).toBeVisible();
+  // Lancement reporté : sa fiche n'est plus publique (brouillon), l'agenda ne l'annonce plus.
+  const launch = await page.goto("/events/lancement-de-l-agora");
+  expect(launch?.status()).toBe(404);
+  await page.goto("/events");
+  await expect(page.getByText(/Lancement de L’Agora|16 janvier 2027|Yeumbeul/)).toHaveCount(0);
 });
 
 test("adhésion avec charte, validation, carte encaissée, encaissements", async ({
@@ -214,12 +214,10 @@ test("adhésion avec charte, validation, carte encaissée, encaissements", async
       .first()
       .click();
     await expect(page.getByLabel("Déroulé")).toHaveValue(/Mise en place/);
-    // Lancement confirmé par le comité : samedi 16 janvier 2027, 16 h – 19 h (Dakar = UTC),
-    // au Foyer des jeunes de Yeumbeul Nord ; la date n'est plus provisoire.
-    await expect(page.getByLabel("Début")).toHaveValue("2027-01-16T16:00");
-    await expect(page.getByLabel("Fin")).toHaveValue("2027-01-16T19:00");
-    await expect(page.getByLabel("Lieu")).toHaveValue("Foyer des jeunes de Yeumbeul Nord");
-    await expect(page.getByLabel(/Date provisoire/)).not.toBeChecked();
+    // Lancement reporté : gardé en brouillon, date provisoire, lieu à confirmer.
+    await expect(page.getByText("Brouillon", { exact: true }).first()).toBeVisible();
+    await expect(page.getByLabel("Lieu")).toHaveValue("");
+    await expect(page.getByLabel(/Date provisoire/)).toBeChecked();
 
     // --- Une séance aujourd'hui : inscription, pointage (présent, payé), participation encaissée ---
     const title = `E2E-Debat ${stamp}`;

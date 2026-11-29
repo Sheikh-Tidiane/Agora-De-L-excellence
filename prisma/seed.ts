@@ -177,33 +177,6 @@ async function seedReference() {
  */
 const committee = ["Yaye Arête Sagna Diop", "Mame Cheikh Diop", "Ndèye Absa Diop", "Mansour Diop"];
 
-/**
- * Activités du lancement : la présentation du club (principale), un Rendez-vous lecture et un
- * quiz des Génies du soir (déroulé, 17 h 40). Même liste dans scripts/lancement-16-janvier.ts.
- */
-const LAUNCH_ACTIVITIES = ["LANCEMENT_AUTRE", "RENDEZ_VOUS_LECTURE", "GENIES_DU_SOIR"] as const;
-
-/** Dakar est à UTC+0 toute l'année : 16:00Z = 16 h à Dakar. */
-const LAUNCH_LOCATION = "Foyer des jeunes de Yeumbeul Nord";
-
-const launch = {
-  slug: "lancement-de-l-agora",
-  title: "Lancement de L’Agora de l’Excellence",
-  summary:
-    "Présentation du club, de sa vision et de ses cinq activités, première animation, puis adhésions sur place.",
-  description:
-    "Le club se présente : sa vision, ses trois dimensions et ses cinq activités, chacune avec une courte démonstration.\n\nSuit une première animation, lecture et quiz de culture générale, puis la présentation du comité de pilotage.\n\nLa rencontre se termine par les adhésions, les échanges et une collation. Un QR code affiché sur place ouvre le formulaire d’adhésion : on s’inscrit depuis son téléphone.",
-  program: [
-    "16 h 00 – 16 h 30 | Mise en place",
-    "16 h 30 – 17 h 00 | Accueil des participants",
-    "17 h 00 – 17 h 20 | Présentation du club et de sa vision",
-    "17 h 20 – 17 h 40 | Présentation des cinq activités, chacune avec une courte démonstration",
-    "17 h 40 – 18 h 10 | Première animation : lecture et quiz de culture générale",
-    "18 h 10 – 18 h 25 | Présentation du comité et mot de clôture",
-    "18 h 25 – 19 h 00 | Adhésions, échanges et collation",
-  ].join("\n"),
-};
-
 async function seedClub() {
   // Le comité n'est semé que dans une base qui n'en a pas : un nom retiré depuis l'admin ne revient pas.
   if ((await prisma.committeeMember.count()) === 0) {
@@ -211,24 +184,9 @@ async function seedClub() {
       data: committee.map((name, position) => ({ name, position })),
     });
   }
-  // Samedi 16 janvier 2027, à partir de 16 h, au Foyer des jeunes de Yeumbeul Nord (confirmé).
-  // Une base existante se met à jour avec scripts/lancement-16-janvier.ts.
-  await prisma.event.upsert({
-    where: { slug: launch.slug },
-    update: {},
-    create: {
-      ...launch,
-      type: "LANCEMENT_AUTRE",
-      activities: [...LAUNCH_ACTIVITIES],
-      status: "PUBLISHED",
-      isTentative: false,
-      location: LAUNCH_LOCATION,
-      startsAt: new Date("2027-01-16T16:00:00Z"),
-      endsAt: new Date("2027-01-16T19:00:00Z"),
-      isPublic: true,
-      publishedAt: new Date(),
-    },
-  });
+  // Lancement reporté (comité, 29/11/2026) : date et lieu à fixer. Il n'est plus semé ; une base
+  // qui l'a déjà le garde, en brouillon (migration 20261204100000_lancement_reporte). Un
+  // responsable le crée ou le republie depuis l'administration le moment venu.
 }
 
 async function main() {
@@ -258,7 +216,7 @@ async function main() {
     `Seed terminé : ${roles} rôles, ${permissions} permissions, ${rules} règles de points, ${badgeCount} badges, ${levelCount} niveaux, ${categoryCount} catégories, ${settingCount} réglages.`,
   );
   console.log(
-    `Contenus du club : ${await prisma.committeeMember.count()} membres du comité, lancement du samedi 16 janvier 2027 au Foyer des jeunes de Yeumbeul Nord.`,
+    `Contenus du club : ${await prisma.committeeMember.count()} membres du comité. Lancement reporté : date à fixer.`,
   );
   console.log("Aucun compte n’est créé par le seed. Super-admin : pnpm create-admin");
 }

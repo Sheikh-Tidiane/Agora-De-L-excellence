@@ -9,6 +9,10 @@ import { cn } from "@/lib/utils";
 import { ForVisitors } from "@/components/layout/by-viewer";
 
 /**
+ * Lancement reporté (comité, 29/11/2026) : ce bloc n'est plus affiché sur l'accueil, remplacé par
+ * le programme inter-écoles. Gardé pour la future date : le remettre dans `app/(public)/page.tsx`
+ * une fois le lancement (inter-écoles) republié.
+ *
  * Le lancement du club, mis en avant tant qu'il n'est pas passé : la date en très grand, comme
  * sur une affiche, et le déroulé de l'après-midi. La section disparaît d'elle-même ensuite.
  */

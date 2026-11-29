@@ -78,19 +78,23 @@ Tous les trois mois, la projection d’un film historique ou qui stimule l’int
 
 ## 8. Lancement
 
-**Samedi 16 janvier 2027, à partir de 16 h, au Foyer des jeunes de Yeumbeul Nord.**
+**Lancement reporté, date à fixer** (décision du comité, communiquée le 29/11/2026). La date du samedi 16 janvier 2027 et le lieu annoncés précédemment sont abandonnés.
 
-Date, heure et lieu confirmés par le comité (communiqués par le porteur du projet le 21/11/2026). Les dates précédentes (samedi 26 décembre 2026, puis samedi 2 janvier 2027) sont abandonnées.
+Nouvelle stratégie : le club va d’abord à la rencontre des écoles, collèges et lycées pour nouer des partenariats, constituer des équipes par établissement et organiser des activités préparatoires. Le lancement deviendra un **événement inter-écoles**, avec une **grande finale de Génie en herbe**. Le format des équipes et de la compétition sera décidé plus tard (voir § 8 ter).
 
-| Horaire           | Programme                                                                                                                      |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| 16 h 00 – 16 h 30 | Mise en place                                                                                                                  |
-| 16 h 30 – 17 h 00 | Accueil des participants                                                                                                       |
-| 17 h 00 – 17 h 20 | Présentation du club et de sa vision                                                                                           |
-| 17 h 20 – 17 h 40 | Présentation des cinq activités, chacune avec une courte démonstration (ex. tirage de lettres, question de débat à main levée) |
-| 17 h 40 – 18 h 10 | Première animation : lecture et quiz de culture générale                                                                       |
-| 18 h 10 – 18 h 25 | Présentation du comité et mot de clôture                                                                                       |
-| 18 h 25 – 19 h 00 | Adhésions, échanges et collation                                                                                               |
+L’événement de lancement est gardé en brouillon dans l’administration (présentation, déroulé), sans date ni lieu publiés : rien n’en paraît sur le site tant que le comité n’a pas fixé la nouvelle date.
+
+**Pour mémoire, le déroulé prévu** (une après-midi de trois heures, à adapter au format inter-écoles) :
+
+| Durée  | Programme                                                                                                                      |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| 30 min | Mise en place                                                                                                                  |
+| 30 min | Accueil des participants                                                                                                       |
+| 20 min | Présentation du club et de sa vision                                                                                           |
+| 20 min | Présentation des cinq activités, chacune avec une courte démonstration (ex. tirage de lettres, question de débat à main levée) |
+| 30 min | Première animation : lecture et quiz de culture générale                                                                       |
+| 15 min | Présentation du comité et mot de clôture                                                                                       |
+| 35 min | Adhésions, échanges et collation                                                                                               |
 
 Pendant les adhésions, un QR code affiché sur place ouvre le formulaire d’adhésion du site : les participants s’inscrivent depuis leur téléphone.
 
@@ -100,6 +104,17 @@ Pendant les adhésions, un QR code affiché sur place ouvre le formulaire d’ad
 - Si le comité le préfère : le poème « Souffles », de Birago Diop, dans le recueil « Leurres et Lueurs » (Présence Africaine, 1960).
 
 Birago Diop (1906-1989) : ses textes sont encore protégés par le droit d’auteur. La communication annonce le titre, l’auteur et le recueil, sans citer le texte.
+
+## 8 ter. Programme inter-écoles
+
+Démarche annoncée sur la page « Programme inter-écoles » du site :
+
+1. **Partenariats** avec les établissements (écoles, collèges, lycées) de Dakar et de sa banlieue.
+2. **Équipes** constituées dans chaque établissement partenaire.
+3. **Activités préparatoires et phases de sélection** : lecture, jeux de l’esprit, culture générale.
+4. **Grande finale inter-écoles de Génie en herbe**, qui lancera officiellement le club.
+
+Un établissement intéressé le fait savoir par le formulaire « Mon établissement veut participer » ; le club le recontacte. Le format des équipes, des sélections et de la finale n’est pas encore arrêté : rien n’en est affiché.
 
 ## 8 bis. Charte du club (règlement intérieur)
 

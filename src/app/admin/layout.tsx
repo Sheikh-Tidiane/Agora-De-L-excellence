@@ -6,6 +6,7 @@ import { authRoutes } from "@/config/auth";
 import { site } from "@/config/site";
 import { AdminChrome } from "@/features/admin/components/admin-chrome";
 import { countNewContactMessages } from "@/features/contact/service";
+import { countNewSchoolRequests } from "@/features/schools/service";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { can, requirePageAccess } from "@/lib/permissions";
 import { ROLES, isRoleCode } from "@/lib/permissions/catalog";
@@ -25,7 +26,7 @@ export const instant = false;
 /** Vérifie la session et la permission en base avant de rendre quoi que ce soit de l'administration. */
 async function Frame({ children }: { children: React.ReactNode }) {
   const user = await requirePageAccess("admin.access", authRoutes.admin);
-  const [pendingRequests, pendingReadings, newMessages] = await Promise.all([
+  const [pendingRequests, pendingReadings, newMessages, newSchoolRequests] = await Promise.all([
     can(user, "memberships.review")
       ? prisma.membershipRequest.count({ where: { status: "PENDING" } })
       : 0,
@@ -39,6 +40,7 @@ async function Frame({ children }: { children: React.ReactNode }) {
         ]).then(([readings, reviews]) => readings + reviews)
       : 0,
     can(user, "contact.manage") ? countNewContactMessages() : 0,
+    can(user, "contact.manage") ? countNewSchoolRequests() : 0,
   ]);
   const roles = user.roles
     .filter((code) => code !== "member")
@@ -47,7 +49,7 @@ async function Frame({ children }: { children: React.ReactNode }) {
   return (
     <AdminChrome
       groups={visibleAdminNav(user.permissions)}
-      counts={{ pendingRequests, pendingReadings, newMessages }}
+      counts={{ pendingRequests, pendingReadings, newMessages, newSchoolRequests }}
       user={{ name: user.name, role: roles.join(", ") }}
       shortName={site.shortName}
       signOut={

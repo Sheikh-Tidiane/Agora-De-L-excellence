@@ -8,6 +8,11 @@ export type NavItem = {
 export const publicNav: NavItem[] = [
   { label: "Le club", href: "/about", hint: "Objectifs, dimensions, comité" },
   { label: "Activités", href: "/activities", hint: "Les cinq activités du club" },
+  {
+    label: "Inter-écoles",
+    href: "/programme-inter-ecoles",
+    hint: "Écoles, collèges et lycées partenaires",
+  },
   { label: "Bibliothèque", href: "/library", hint: "Le catalogue du club" },
   { label: "Événements", href: "/events", hint: "Les prochaines rencontres" },
   { label: "Actualités", href: "/news", hint: "Comptes rendus et lectures" },
@@ -32,6 +37,7 @@ export const footerNav: {
       { label: "Actualités", href: "/news" },
       { label: "Archives", href: "/archives" },
       { label: "Tournois de l’esprit", href: "/tournois" },
+      { label: "Programme inter-écoles", href: "/programme-inter-ecoles" },
       { label: "Contact", href: "/contact" },
     ],
   },

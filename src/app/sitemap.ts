@@ -15,6 +15,7 @@ const staticPages: {
   { path: "/events", priority: 0.9, changeFrequency: "daily" },
   { path: "/membership", priority: 0.9, changeFrequency: "monthly" },
   { path: "/activities", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/programme-inter-ecoles", priority: 0.8, changeFrequency: "monthly" },
   { path: "/about", priority: 0.8, changeFrequency: "monthly" },
   { path: "/library", priority: 0.8, changeFrequency: "weekly" },
   { path: "/news", priority: 0.7, changeFrequency: "weekly" },

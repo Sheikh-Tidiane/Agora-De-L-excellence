@@ -64,6 +64,8 @@ export type AuditAction =
   | "scrabble.record_deleted"
   | "contact.status_changed"
   | "contact.deleted"
+  | "school_request.status_changed"
+  | "school_request.deleted"
   | "membership.request_deleted"
   | "badge.revoked"
   | "article.deleted"

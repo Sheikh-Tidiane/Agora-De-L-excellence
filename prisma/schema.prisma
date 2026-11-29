@@ -64,6 +64,7 @@ model User {
   membershipRequest      MembershipRequest?      @relation("MembershipRequestAccount")
   requestsReviewed       MembershipRequest[]     @relation("MembershipRequestReviewer")
   contactMessagesHandled ContactMessage[]        @relation("ContactMessageHandler")
+  handledSchoolRequests  SchoolRequest[]         @relation("SchoolRequestHandler")
   memberships            Membership[]
   cardReminders          CardReminder[]
   feedbacksHidden        EventFeedback[]         @relation("FeedbackModerator")
@@ -921,20 +922,20 @@ model Round {
 
 /// Partie à deux (mode classique). En duplicate, il n'y a pas de Match : seulement des Score par manche.
 model Match {
-  id             String                @id @default(cuid())
+  id             String                 @id @default(cuid())
   roundId        String
-  round          Round                 @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  round          Round                  @relation(fields: [roundId], references: [id], onDelete: Cascade)
   tableNumber    Int?
   participantAId String
-  participantA   TournamentParticipant @relation("MatchPlayerA", fields: [participantAId], references: [id], onDelete: Restrict)
+  participantA   TournamentParticipant  @relation("MatchPlayerA", fields: [participantAId], references: [id], onDelete: Restrict)
   /// `null` : exemption aux échecs (partie sans adversaire, résultat `BYE`).
   participantBId String?
   participantB   TournamentParticipant? @relation("MatchPlayerB", fields: [participantBId], references: [id], onDelete: Restrict)
-  status         MatchStatus           @default(SCHEDULED)
+  status         MatchStatus            @default(SCHEDULED)
   /// Échecs : le résultat de la partie (pas de ligne `Score`). Scrabble : toujours `null`.
   chessResult    ChessResult?
-  createdAt      DateTime              @default(now())
-  updatedAt      DateTime              @updatedAt
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
 
   scores Score[]
 
@@ -1269,6 +1270,50 @@ enum ContactMessageStatus {
   NEW
   READ
   HANDLED
+}
+
+/// Programme inter-écoles : type d'établissement qui demande à participer.
+enum SchoolType {
+  ECOLE
+  COLLEGE
+  LYCEE
+  AUTRE
+}
+
+/// Suivi d'une demande d'établissement par le club.
+enum SchoolRequestStatus {
+  NEW // nouvelle
+  CONTACTED // contactée
+  PARTNER // partenaire
+  DECLINED // sans suite
+}
+
+/// Demande « Mon établissement veut participer » (page Programme inter-écoles). Contact
+/// professionnel de l'établissement ; une demande « sans suite » est supprimée 12 mois après.
+model SchoolRequest {
+  id                String              @id @default(cuid())
+  schoolName        String
+  schoolType        SchoolType
+  /// Ville ou commune.
+  city              String
+  contactName       String
+  contactRole       String
+  phone             String
+  email             String
+  /// Nombre approximatif d'élèves intéressés (facultatif).
+  studentCount      Int?
+  message           String?
+  status            SchoolRequestStatus @default(NEW)
+  /// L'e-mail de notification au club est-il parti ? La demande est conservée même en cas d'échec.
+  emailSent         Boolean             @default(false)
+  /// Dernier changement de statut (point de départ de la conservation d'une demande sans suite).
+  statusChangedAt   DateTime?
+  statusChangedById String?
+  statusChangedBy   User?               @relation("SchoolRequestHandler", fields: [statusChangedById], references: [id], onDelete: SetNull)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([status, createdAt])
 }
 
 /// Message envoyé depuis /contact. Un message traité est supprimé après 12 mois (REGLES-METIER).

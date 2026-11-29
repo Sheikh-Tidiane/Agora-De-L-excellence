@@ -87,7 +87,11 @@ function Nav({
                             ? counts[item.badge] === 1
                               ? " nouveau"
                               : " nouveaux"
-                            : " en attente"}
+                            : item.badge === "newSchoolRequests"
+                              ? counts[item.badge] === 1
+                                ? " nouvelle"
+                                : " nouvelles"
+                              : " en attente"}
                         </span>
                       </span>
                     ) : null}

@@ -7,7 +7,7 @@ export type AdminNavItem = {
   /** Deuxième touche du raccourci « g puis … ». */
   key?: string;
   /** Affiche le nombre de demandes en attente. */
-  badge?: "pendingRequests" | "pendingReadings" | "newMessages";
+  badge?: "pendingRequests" | "pendingReadings" | "newMessages" | "newSchoolRequests";
 };
 
 export type AdminNavGroup = { title: string | null; items: AdminNavItem[] };
@@ -34,6 +34,12 @@ export const adminNav: AdminNavGroup[] = [
         permission: "contact.manage",
         key: "i",
         badge: "newMessages",
+      },
+      {
+        label: "Établissements",
+        href: "/admin/etablissements",
+        permission: "contact.manage",
+        badge: "newSchoolRequests",
       },
       { label: "Membres", href: "/admin/members", permission: "members.read", key: "m" },
       { label: "Encaissements", href: "/admin/payments", permission: "payments.read", key: "c" },
@@ -109,6 +115,7 @@ export const adminBreadcrumbLabels: Record<string, string> = {
   admin: "Administration",
   memberships: "Demandes d’adhésion",
   messages: "Messages",
+  etablissements: "Établissements",
   members: "Membres",
   books: "Livres",
   categories: "Catégories et auteurs",

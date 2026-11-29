@@ -38,6 +38,8 @@ export const rateLimits = {
   "events.waitlist.user": { limit: 10, windowSeconds: 60 * 60 },
   /** Formulaire de contact : limite stricte par IP (un message arrive dans la boîte du club). */
   "contact.ip": { limit: 5, windowSeconds: 60 * 60 },
+  /** Programme inter-écoles : même limite que le contact (la demande arrive dans la boîte du club). */
+  "schools.ip": { limit: 5, windowSeconds: 60 * 60 },
   /** Confirmation ou annulation par le lien reçu par e-mail : le jeton protège déjà, la limite reste large. */
   "public.token.ip": { limit: 30, windowSeconds: 60 * 60 },
   /** Un membre qui régénère sa carte de membre, par compte. */

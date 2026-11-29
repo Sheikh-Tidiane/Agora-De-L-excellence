@@ -195,7 +195,7 @@ export async function searchMembersForTournament(
   }));
 }
 
-/** Rencontres de Scrabble qu'on peut lier à un tournoi (non archivées, sans autre tournoi). */
+/** Rencontres d'initiation ou de tournoi qu'on peut lier à un tournoi (non archivées, sans autre tournoi). */
 export async function readLinkableEvents(tournamentId: string | null, db: Db = prisma) {
   return db.event.findMany({
     where: {
@@ -208,7 +208,7 @@ export async function readLinkableEvents(tournamentId: string | null, db: Db = p
     },
     orderBy: { startsAt: "desc" },
     take: 100,
-    select: { id: true, slug: true, title: true, startsAt: true, type: true },
+    select: { id: true, slug: true, title: true, startsAt: true, type: true, game: true },
   });
 }
 

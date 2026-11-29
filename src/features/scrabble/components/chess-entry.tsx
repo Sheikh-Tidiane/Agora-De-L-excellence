@@ -20,8 +20,8 @@ const choices: { value: Choice; label: string; short: string }[] = [
   { value: "A_WIN", label: "Victoire des Blancs", short: "1 – 0" },
   { value: "DRAW", label: "Partie nulle", short: "½ – ½" },
   { value: "B_WIN", label: "Victoire des Noirs", short: "0 – 1" },
-  { value: "A_FORFEIT", label: "Forfait des Blancs", short: "Forf. B" },
-  { value: "B_FORFEIT", label: "Forfait des Noirs", short: "Forf. N" },
+  { value: "A_FORFEIT", label: "Forfait des Blancs", short: "Forf. Bl." },
+  { value: "B_FORFEIT", label: "Forfait des Noirs", short: "Forf. N." },
   { value: "DOUBLE_FORFEIT", label: "Double forfait", short: "2 forf." },
 ];
 

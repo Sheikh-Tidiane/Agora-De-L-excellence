@@ -49,7 +49,7 @@ Des rencontres autour d’un livre, d’une nouvelle, d’un poème ou d’un di
 
 Anciennement « Les Tournois de Scrabble » (renommés le 29/11/2026 : l’activité couvre désormais le Scrabble et les échecs).
 
-D’abord des séances d’initiation pour les débutants, au Scrabble comme aux échecs. Ensuite, des compétitions individuelles ou par équipes, au Scrabble et aux échecs, avec un **classement mensuel**, des **records à battre** et des **récompenses** pour les gagnants. Classements, palmarès et records sont tenus séparément pour chaque jeu.
+D’abord des séances d’initiation pour les débutants, au Scrabble comme aux échecs. Ensuite, des compétitions au Scrabble (individuelles ou par équipes) et aux échecs, avec un **classement mensuel**, des **records à battre** et des **récompenses** pour les gagnants. Classements, palmarès et records sont tenus séparément pour chaque jeu.
 
 ### C. Les Débats d’idées
 

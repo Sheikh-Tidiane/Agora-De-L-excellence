@@ -125,6 +125,16 @@ export async function updateTournament(
           "Le jeu, le format et le mode de jeu ne se changent plus une fois des manches créées.",
         );
       }
+      // Passage en individuel (aux échecs, toujours) : les équipes n'ont plus lieu d'être.
+      if (
+        data.format === "INDIVIDUAL" &&
+        (await tx.team.count({ where: { tournamentId: id } })) > 0
+      ) {
+        throw new AppError(
+          "CONFLICT",
+          "Ce tournoi a des équipes : supprimez-les avant de passer en individuel ou aux échecs.",
+        );
+      }
     }
     await checkEvent(tx, data.eventId, id, data.game);
     await tx.tournament.update({ where: { id }, data });

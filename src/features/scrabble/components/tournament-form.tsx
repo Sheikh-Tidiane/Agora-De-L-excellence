@@ -51,7 +51,8 @@ export function TournamentForm({
 }: {
   tournamentId?: string;
   initial: TournamentFormValues;
-  events: { id: string; label: string }[];
+  /** Rencontres liables ; `game` : jeu annoncé (null : les deux, ou non précisé). */
+  events: { id: string; label: string; game: "SCRABBLE" | "ECHECS" | null }[];
   /** Formule figée dès qu'il existe des manches. */
   locked?: boolean;
 }) {
@@ -261,11 +262,13 @@ export function TournamentForm({
           onChange={(e) => set("eventId", e.target.value)}
         >
           <option value="">Aucune</option>
-          {events.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.label}
-            </option>
-          ))}
+          {events
+            .filter((item) => !item.game || item.game === values.game)
+            .map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.label}
+              </option>
+            ))}
         </Select>
       </Field>
       <Field id="t-description" label="Présentation" optional error={errors.description}>

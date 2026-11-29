@@ -76,7 +76,12 @@ export async function createTournamentAction(
     "tournaments.manage",
     tournamentSchema,
     input,
-    (data, actorId) => scrabble.createTournament(data, actorId),
+    async (data, actorId) => {
+      const row = await scrabble.createTournament(data, actorId);
+      // La rencontre liée prend le jeu du tournoi : sa fiche publique change aussi.
+      if (data.eventId) updateTag(cacheTags.events);
+      return row;
+    },
   );
 }
 
@@ -90,6 +95,7 @@ export async function updateTournamentAction(
     input,
     async ({ id, ...data }) => {
       await scrabble.updateTournament(id, data);
+      if (data.eventId) updateTag(cacheTags.events);
     },
   );
 }

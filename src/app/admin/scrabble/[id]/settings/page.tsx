@@ -32,6 +32,7 @@ async function Settings({ params }: Pick<PageProps<"/admin/scrabble/[id]/setting
         events={events.map((event) => ({
           id: event.id,
           label: `${event.title} · ${formatShortDate(event.startsAt)}`,
+          game: event.game,
         }))}
         initial={{
           name: tournament?.name ?? "",

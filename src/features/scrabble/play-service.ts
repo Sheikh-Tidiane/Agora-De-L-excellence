@@ -49,12 +49,19 @@ export async function setRoundStatus(
   });
 }
 
-/** Suppression d'une manche sans score (ses parties partent avec elle). */
+/** Suppression d'une manche sans score ni résultat d'échecs (ses parties partent avec elle). */
 export async function deleteRound(roundId: string, db: Db = prisma): Promise<void> {
   await runInTransaction(db, async (tx) => {
     assertNotValidated(await lockByRound(tx, roundId));
     if ((await tx.score.count({ where: { roundId } })) > 0) {
       throw new AppError("CONFLICT", "Cette manche a des scores : effacez-les d'abord.");
+    }
+    // Échecs : une partie jouée garde son résultat (l'exemption, elle, part avec la manche).
+    const played = await tx.match.count({
+      where: { roundId, chessResult: { not: null, notIn: ["BYE"] } },
+    });
+    if (played > 0) {
+      throw new AppError("CONFLICT", "Cette manche a des résultats : effacez-les d'abord.");
     }
     await tx.round.delete({ where: { id: roundId } });
   });

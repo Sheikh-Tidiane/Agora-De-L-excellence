@@ -462,9 +462,9 @@ describe.skipIf(!reachable)("Scrabble (base réelle, transaction annulée)", () 
         club: "Club de Thiès",
         isExternal: true,
       });
-      expect((await readPalmares("SCRABBLE", tx)).find((e) => e.slug === t.slug)?.winners[0].name).toMatch(
-        /^Awa /,
-      );
+      expect(
+        (await readPalmares("SCRABBLE", tx)).find((e) => e.slug === t.slug)?.winners[0].name,
+      ).toMatch(/^Awa /);
       expect(await readMemberTournamentHistory(a.id, tx)).toEqual([
         expect.objectContaining({
           slug: t.slug,

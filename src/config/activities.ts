@@ -60,7 +60,7 @@ export const activities: readonly Activity[] = [
     shortName: "Scrabble et échecs",
     paragraphs: [
       "D’abord des séances d’initiation pour les débutants, au Scrabble comme aux échecs.",
-      "Ensuite, des compétitions individuelles ou par équipes, au Scrabble et aux échecs, avec un classement mensuel, des records à battre et des récompenses pour les gagnants.",
+      "Ensuite, des compétitions au Scrabble (individuelles ou par équipes) et aux échecs, avec un classement mensuel, des records à battre et des récompenses pour les gagnants.",
     ],
     types: ["INITIATION_SCRABBLE", "TOURNOI_SCRABBLE"],
     interest: "SCRABBLE",
@@ -111,8 +111,12 @@ export const interestLabels: Record<InterestCode, string> = Object.fromEntries(
   activities.map((activity) => [activity.interest, activity.shortName]),
 ) as Record<InterestCode, string>;
 
+/** Anciennes adresses d'activité (liens déjà partagés). */
+const slugAliases: Record<string, string> = { "tournois-de-scrabble": "tournois-de-l-esprit" };
+
 export function activityBySlug(slug: string | undefined): Activity | undefined {
-  return activities.find((activity) => activity.slug === slug);
+  const target = slug ? (slugAliases[slug] ?? slug) : slug;
+  return activities.find((activity) => activity.slug === target);
 }
 
 /** Activité d'un type d'événement ; `undefined` pour « Vie du club » (lancement, autres). */

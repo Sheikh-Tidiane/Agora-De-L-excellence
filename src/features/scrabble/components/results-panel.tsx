@@ -81,7 +81,7 @@ export function ResultsPanel({
       </ol>
 
       {!canPublishResults ? (
-        <p className="petit mt-4 text-gris">Réservé au responsable Scrabble.</p>
+        <p className="petit mt-4 text-gris">Réservé au responsable des tournois.</p>
       ) : (
         <div className="mt-5 flex flex-col gap-2">
           {!validatedAt ? (

@@ -59,10 +59,19 @@ export async function createRecord(
 async function loadCurrent(tx: Db, id: string) {
   const row = await tx.scrabbleRecord.findUnique({
     where: { id },
-    select: { id: true, category: true, value: true, supersededAt: true },
+    select: { id: true, game: true, category: true, value: true, supersededAt: true },
   });
   if (!row) throw new AppError("NOT_FOUND", "Record introuvable.");
   return row;
+}
+
+/** Un record ne change jamais de jeu (ni en correction, ni quand il est battu). */
+function assertSameGame(old: { game: string }, data: RecordData) {
+  if (old.game !== data.game) {
+    throw new AppError("VALIDATION", "Un record ne change pas de jeu.", {
+      fieldErrors: { game: "Un record ne change pas de jeu." },
+    });
+  }
 }
 
 /** Correction d'une saisie (faute de frappe). Pour un record battu : `replaceRecord`. */
@@ -74,6 +83,7 @@ export async function updateRecord(
 ): Promise<void> {
   await runInTransaction(db, async (tx) => {
     const before = await loadCurrent(tx, id);
+    assertSameGame(before, data);
     await checkRefs(tx, data);
     await tx.scrabbleRecord.update({ where: { id }, data });
     await trace(
@@ -99,6 +109,7 @@ export async function replaceRecord(
     await tx.$queryRaw`SELECT id FROM "ScrabbleRecord" WHERE id = ${id} FOR UPDATE`;
     const old = await loadCurrent(tx, id);
     if (old.supersededAt) throw new AppError("CONFLICT", "Ce record a déjà été battu.");
+    assertSameGame(old, data);
     await checkRefs(tx, data);
     await tx.scrabbleRecord.update({ where: { id }, data: { supersededAt: new Date() } });
     const row = await tx.scrabbleRecord.create({ data, select: { id: true } });

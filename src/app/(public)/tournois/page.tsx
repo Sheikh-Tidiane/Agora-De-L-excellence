@@ -28,14 +28,25 @@ import {
 import { cn } from "@/lib/utils";
 import { eventDateParts, formatDate, formatMonthYear } from "@/lib/dates";
 
-export const metadata: Metadata = {
-  title: "Tournois de l’esprit : Scrabble et échecs",
-  description:
-    "Les tournois de Scrabble et d’échecs de L’Agora de l’Excellence à Dakar : initiation, calendrier, résultats, palmarès et records du club.",
-  alternates: { canonical: "/tournois" },
-};
-
 type Props = PageProps<"/tournois">;
+
+/** Une page par jeu pour les moteurs de recherche : Scrabble (`/tournois`) et échecs (`?jeu=echecs`). */
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const game = parseGame((await searchParams).jeu);
+  return game === "ECHECS"
+    ? {
+        title: "Tournois d’échecs",
+        description:
+          "Les tournois d’échecs de L’Agora de l’Excellence à Dakar : initiation, calendrier, résultats, palmarès et records du club.",
+        alternates: { canonical: tournamentsPublicPath("ECHECS") },
+      }
+    : {
+        title: "Tournois de l’esprit : Scrabble et échecs",
+        description:
+          "Les tournois de Scrabble et d’échecs de L’Agora de l’Excellence à Dakar : initiation, calendrier, résultats, palmarès et records du club.",
+        alternates: { canonical: "/tournois" },
+      };
+}
 
 /** Choix du jeu : deux onglets-liens (`?jeu=scrabble`, `?jeu=echecs`), lisibles sans JavaScript. */
 function GameTabs({ game }: { game: GameCode }) {
@@ -107,7 +118,9 @@ function TournamentLine({ tournament }: { tournament: PublicTournamentSummary })
           </Link>
         </h3>
         <p className="mt-1.5 text-gris">
-          {formatLabels[tournament.format]} · {modeLabels[tournament.gameMode]}
+          {tournament.game === "ECHECS"
+            ? formatLabels[tournament.format]
+            : `${formatLabels[tournament.format]} · ${modeLabels[tournament.gameMode]}`}
           {tournament.participantCount > 0 ? ` · ${tournament.participantCount} joueurs` : ""}
           {tournament.location ? ` · ${tournament.location}` : ""}
         </p>
@@ -297,7 +310,7 @@ export default function TournamentsPage({ searchParams }: Props) {
         title="Les tuiles, l’échiquier, le chrono."
       >
         Au Scrabble comme aux échecs : des séances d’initiation pour les débutants, puis des
-        compétitions individuelles ou par équipes, avec un classement mensuel, des records et des
+        compétitions (par équipes aussi au Scrabble), avec un classement mensuel, des records et des
         récompenses.
       </PageIntro>
       <Suspense fallback={<TournamentsSkeleton />}>

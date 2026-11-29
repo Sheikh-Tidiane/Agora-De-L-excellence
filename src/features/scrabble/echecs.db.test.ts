@@ -106,6 +106,8 @@ describe.skipIf(!reachable)("échecs (base réelle, transaction annulée)", () =
         ),
       ).rejects.toMatchObject({ code: "CONFLICT" });
       await svc.saveChessResult({ matchId: m1.id, result: "A_WIN" }, actor.id, tx);
+      // Une manche qui a des résultats ne se supprime pas (le classement changerait sans trace).
+      await expect(svc.deleteRound(r1.id, tx)).rejects.toMatchObject({ code: "CONFLICT" });
 
       // Manche 2 : Codou et Awa font nulle ; Ibou exempt.
       const r2 = await svc.createRound(id, tx);
@@ -192,7 +194,26 @@ describe.skipIf(!reachable)("échecs (base réelle, transaction annulée)", () =
         actor.id,
         tx,
       );
-      expect((await readCurrentRecords("ECHECS", tx)).map((r) => r.category)).toContain(category);
+      const record = (await readCurrentRecords("ECHECS", tx)).find((r) => r.category === category)!;
+      expect(record).toBeTruthy();
+      // Un record ne change pas de jeu, même battu.
+      await expect(
+        svc.replaceRecord(
+          record.id,
+          {
+            game: "SCRABBLE",
+            category,
+            value: "6 victoires",
+            userId: null,
+            holderName: "Awa",
+            tournamentId: null,
+            achievedAt: null,
+            position: 0,
+          },
+          actor.id,
+          tx,
+        ),
+      ).rejects.toMatchObject({ code: "VALIDATION" });
       expect((await readCurrentRecords("SCRABBLE", tx)).map((r) => r.category)).not.toContain(
         category,
       );

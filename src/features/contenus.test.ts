@@ -68,6 +68,8 @@ describe("identité et activités", () => {
     expect(activityOfType("INITIATION_SCRABBLE")?.slug).toBe("tournois-de-l-esprit");
     expect(activityBySlug("agora-cine")?.rhythm).toBe("Tous les trois mois");
     expect(activityBySlug("inconnue")).toBeUndefined();
+    // Ancienne adresse de l'activité (liens déjà partagés).
+    expect(activityBySlug("tournois-de-scrabble")?.slug).toBe("tournois-de-l-esprit");
   });
 
   it("rencontre à plusieurs activités : principale d'abord, ordre du catalogue, sans doublon", () => {

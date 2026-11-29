@@ -502,6 +502,9 @@ model Event {
   title                     String
   /// Activité principale (affichage, tri) ; toujours présente dans `activities`.
   type                      EventType
+  /// Jeu précisé sur la fiche d'une initiation ou d'un tournoi : Scrabble, échecs, ou `null`
+  /// (les deux, ou non précisé). Un tournoi lié l'emporte (contrainte « Event_game_activity »).
+  game                      Game?
   /// Activités de la rencontre (au moins une, sans doublon, contient `type`) : contrainte
   /// CHECK écrite à la main dans la migration 20261127100000_rencontres_multi_activites.
   activities                EventType[]
@@ -739,6 +742,23 @@ model CommitteeMember {
 // Scrabble (compétitions physiques)
 // ============================================================================
 
+/// Jeu d'un tournoi (Tournois de l'esprit). Les tournois antérieurs aux échecs sont du Scrabble.
+enum Game {
+  SCRABBLE
+  ECHECS
+}
+
+/// Résultat d'une partie d'échecs (A = Blancs, B = Noirs). `BYE` : exemption, sans adversaire.
+enum ChessResult {
+  A_WIN
+  DRAW
+  B_WIN
+  A_FORFEIT
+  B_FORFEIT
+  DOUBLE_FORFEIT
+  BYE
+}
+
 enum TournamentFormat {
   INDIVIDUAL
   TEAMS
@@ -752,6 +772,7 @@ enum GameMode {
 enum RankingRule {
   WINS_SCORE_SPREAD // victoires, puis cumul des scores, puis différentiel (défaut, classique)
   CUMULATIVE_SCORE // cumul des scores (duplicate)
+  ECHECS_POINTS // échecs : points (1 / ½ / 0), puis Buchholz, puis victoires
 }
 
 enum TournamentStatus {
@@ -781,6 +802,9 @@ model Tournament {
   description          String?
   /// Règlement adopté pour ce tournoi (texte libre affiché aux participants).
   rules                String?
+  /// Scrabble ou échecs. Échecs : individuel, classique, règle ECHECS_POINTS (contrainte
+  /// CHECK « Tournament_chess_shape »).
+  game                 Game             @default(SCRABBLE)
   format               TournamentFormat @default(INDIVIDUAL)
   gameMode             GameMode         @default(DUPLICATE)
   rankingRule          RankingRule      @default(WINS_SCORE_SPREAD)
@@ -811,13 +835,15 @@ model Tournament {
   rounds       Round[]
   records      ScrabbleRecord[]
 
-  @@index([status, startsAt])
+  @@index([game, status, startsAt])
 }
 
 /// Record du club à battre (meilleur score sur une partie, meilleur mot, plus longue série de victoires…).
 /// Les catégories sont libres : le comité ne les a pas encore arrêtées.
 model ScrabbleRecord {
   id           String      @id @default(cuid())
+  /// Jeu du record (les records sont tenus séparément pour chaque jeu).
+  game         Game        @default(SCRABBLE)
   /// Intitulé du record, par exemple « Meilleur score sur une partie ».
   category     String
   /// Valeur affichée : « 512 points »…
@@ -836,7 +862,7 @@ model ScrabbleRecord {
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
 
-  @@index([category, supersededAt])
+  @@index([game, category, supersededAt])
 }
 
 model Team {
@@ -901,9 +927,12 @@ model Match {
   tableNumber    Int?
   participantAId String
   participantA   TournamentParticipant @relation("MatchPlayerA", fields: [participantAId], references: [id], onDelete: Restrict)
-  participantBId String
-  participantB   TournamentParticipant @relation("MatchPlayerB", fields: [participantBId], references: [id], onDelete: Restrict)
+  /// `null` : exemption aux échecs (partie sans adversaire, résultat `BYE`).
+  participantBId String?
+  participantB   TournamentParticipant? @relation("MatchPlayerB", fields: [participantBId], references: [id], onDelete: Restrict)
   status         MatchStatus           @default(SCHEDULED)
+  /// Échecs : le résultat de la partie (pas de ligne `Score`). Scrabble : toujours `null`.
+  chessResult    ChessResult?
   createdAt      DateTime              @default(now())
   updatedAt      DateTime              @updatedAt
 
@@ -957,6 +986,9 @@ enum BadgeCriterion {
   DEBATES_ATTENDED
   TOURNAMENTS_PLAYED
   TOURNAMENTS_WON
+  /// Victoires dans un tournoi d'un jeu donné (badges « Maître des lettres », « Maître de l'échiquier »).
+  SCRABBLE_TOURNAMENTS_WON
+  ECHECS_TOURNAMENTS_WON
   TOTAL_POINTS
   QUIZZES_COMPLETED
 }

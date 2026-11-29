@@ -63,7 +63,7 @@ test("l’accueil porte le slogan, le lancement, les trois dimensions et les cin
   const activities = page.getByRole("region", { name: "Cinq activités." });
   for (const name of [
     "Les Rendez-vous lecture",
-    "Les Tournois de Scrabble",
+    "Les Tournois de l’esprit",
     "Les Débats d’idées",
     "Les Génies du soir",
     "L’Agora Ciné",

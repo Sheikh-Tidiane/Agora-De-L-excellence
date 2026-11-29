@@ -1,6 +1,7 @@
 import { AppError } from "@/lib/errors";
 import type { Db } from "@/lib/prisma";
-import type { TournamentStatusCode } from "@/features/scrabble/rules";
+import type { GameCode, TournamentStatusCode } from "@/features/scrabble/rules";
+import type { RankingRuleCode } from "@/features/scrabble/ranking";
 
 /**
  * Verrous et contrôles communs aux services du Scrabble. Chaque geste qui dépend de l'état des
@@ -12,9 +13,10 @@ export type LockedTournament = {
   slug: string;
   name: string;
   status: TournamentStatusCode;
+  game: GameCode;
   format: "INDIVIDUAL" | "TEAMS";
   gameMode: "DUPLICATE" | "CLASSIC";
-  rankingRule: "WINS_SCORE_SPREAD" | "CUMULATIVE_SCORE";
+  rankingRule: RankingRuleCode;
   eventId: string | null;
   resultsValidatedAt: Date | null;
   resultsPublishedAt: Date | null;
@@ -30,6 +32,7 @@ export async function lockTournament(tx: Db, tournamentId: string): Promise<Lock
       slug: true,
       name: true,
       status: true,
+      game: true,
       format: true,
       gameMode: true,
       rankingRule: true,

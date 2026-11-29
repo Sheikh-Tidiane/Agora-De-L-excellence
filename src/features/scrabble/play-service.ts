@@ -60,11 +60,15 @@ export async function deleteRound(roundId: string, db: Db = prisma): Promise<voi
   });
 }
 
+/**
+ * Appariement saisi par le responsable (pas d'appariement automatique). Aux échecs, le joueur A
+ * a les Blancs ; sans joueur B, c'est une exemption (un point), au plus une par manche.
+ */
 export async function createMatch(
   input: {
     roundId: string;
     participantAId: string;
-    participantBId: string;
+    participantBId: string | null;
     tableNumber: number | null;
   },
   db: Db = prisma,
@@ -72,6 +76,11 @@ export async function createMatch(
   return runInTransaction(db, async (tx) => {
     const tournament = await lockByRound(tx, input.roundId);
     assertNotValidated(tournament);
+    const chess = tournament.game === "ECHECS";
+    if (!input.participantBId && !chess) {
+      throw new AppError("VALIDATION", "Choisissez l'adversaire.");
+    }
+    const ids = [input.participantAId, ...(input.participantBId ? [input.participantBId] : [])];
     if (tournament.gameMode !== "CLASSIC") {
       throw new AppError(
         "CONFLICT",
@@ -79,13 +88,10 @@ export async function createMatch(
       );
     }
     const players = await tx.tournamentParticipant.findMany({
-      where: {
-        id: { in: [input.participantAId, input.participantBId] },
-        tournamentId: tournament.id,
-      },
+      where: { id: { in: ids }, tournamentId: tournament.id },
       select: { id: true, withdrawnAt: true },
     });
-    if (players.length !== 2)
+    if (players.length !== ids.length)
       throw new AppError("NOT_FOUND", "Joueur introuvable dans ce tournoi.");
     if (players.some((p) => p.withdrawnAt)) {
       throw new AppError("CONFLICT", "Un joueur retiré ne peut plus être apparié.");
@@ -93,14 +99,21 @@ export async function createMatch(
     const busy = await tx.match.count({
       where: {
         roundId: input.roundId,
-        OR: [
-          { participantAId: { in: [input.participantAId, input.participantBId] } },
-          { participantBId: { in: [input.participantAId, input.participantBId] } },
-        ],
+        OR: [{ participantAId: { in: ids } }, { participantBId: { in: ids } }],
       },
     });
     if (busy > 0)
       throw new AppError("CONFLICT", "Un de ces joueurs a déjà une partie dans cette manche.");
+    if (!input.participantBId) {
+      if ((await tx.match.count({ where: { roundId: input.roundId, participantBId: null } })) > 0) {
+        throw new AppError("CONFLICT", "Cette manche a déjà une exemption.");
+      }
+      // Exemption : jouée d'office, un point.
+      return tx.match.create({
+        data: { ...input, participantBId: null, chessResult: "BYE", status: "PLAYED" },
+        select: { id: true },
+      });
+    }
     return tx.match.create({ data: input, select: { id: true } });
   });
 }
@@ -111,7 +124,69 @@ export async function deleteMatch(matchId: string, db: Db = prisma): Promise<voi
     if ((await tx.score.count({ where: { matchId } })) > 0) {
       throw new AppError("CONFLICT", "Cette partie a des scores : effacez-les d'abord.");
     }
+    const match = await tx.match.findUniqueOrThrow({
+      where: { id: matchId },
+      select: { chessResult: true },
+    });
+    // Échecs : une partie jouée garde son résultat ; l'exemption, elle, se retire.
+    if (match.chessResult && match.chessResult !== "BYE") {
+      throw new AppError("CONFLICT", "Cette partie a un résultat : effacez-le d'abord.");
+    }
     await tx.match.delete({ where: { id: matchId } });
+  });
+}
+
+/**
+ * Résultat d'une partie d'échecs (ou effacement avec `null`). Tracé au journal avec l'avant et
+ * l'après, comme les scores.
+ */
+export async function saveChessResult(
+  input: {
+    matchId: string;
+    result: "A_WIN" | "DRAW" | "B_WIN" | "A_FORFEIT" | "B_FORFEIT" | "DOUBLE_FORFEIT" | null;
+  },
+  actorId: string,
+  db: Db = prisma,
+): Promise<void> {
+  await runInTransaction(db, async (tx) => {
+    const tournament = await lockByMatch(tx, input.matchId);
+    assertStatus(tournament, PLAY_STATUSES, notPlaying);
+    assertNotValidated(tournament);
+    if (tournament.game !== "ECHECS") {
+      throw new AppError("CONFLICT", "Au Scrabble, on saisit les scores des joueurs.");
+    }
+    const match = await tx.match.findUniqueOrThrow({
+      where: { id: input.matchId },
+      select: { participantBId: true, chessResult: true, roundId: true },
+    });
+    if (!match.participantBId) {
+      throw new AppError("CONFLICT", "Une exemption n'a pas de résultat à saisir.");
+    }
+    if (match.chessResult === input.result) return;
+    const status = !input.result
+      ? "SCHEDULED"
+      : input.result.includes("FORFEIT")
+        ? "FORFEIT"
+        : "PLAYED";
+    await tx.match.update({
+      where: { id: input.matchId },
+      data: { chessResult: input.result, status },
+    });
+    await audit(
+      {
+        actorId,
+        action: "scrabble.scores_saved",
+        entityType: "Round",
+        entityId: match.roundId,
+        metadata: {
+          tournamentId: tournament.id,
+          matchId: input.matchId,
+          before: match.chessResult,
+          after: input.result,
+        },
+      },
+      tx,
+    );
   });
 }
 
@@ -136,6 +211,9 @@ export async function saveScores(
     const tournament = await lockByRound(tx, input.roundId);
     assertStatus(tournament, PLAY_STATUSES, notPlaying);
     assertNotValidated(tournament);
+    if (tournament.game === "ECHECS") {
+      throw new AppError("CONFLICT", "Aux échecs, on saisit le résultat de chaque partie.");
+    }
     const classic = tournament.gameMode === "CLASSIC";
     const players = await tx.tournamentParticipant.findMany({
       where: { id: { in: ids }, tournamentId: tournament.id },
@@ -153,13 +231,10 @@ export async function saveScores(
         })
       : [];
     const matchOf = new Map(
-      matches.flatMap(
-        (m) =>
-          [
-            [m.participantAId, m.id],
-            [m.participantBId, m.id],
-          ] as const,
-      ),
+      matches.flatMap((m) => [
+        [m.participantAId, m.id] as const,
+        ...(m.participantBId ? [[m.participantBId, m.id] as const] : []),
+      ]),
     );
     const existing = await tx.score.findMany({
       where: { roundId: input.roundId, participantId: { in: ids } },

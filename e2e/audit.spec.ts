@@ -19,8 +19,9 @@ const publicPages = [
   "/events",
   "/news",
   "/archives",
-  "/scrabble",
-  "/scrabble/tournoi-de-scrabble-mars",
+  "/tournois",
+  "/tournois?jeu=echecs",
+  "/tournois/tournoi-de-scrabble-mars",
   "/membership",
   "/charte",
   "/contact",
@@ -31,7 +32,7 @@ const memberPages = [
   "/member",
   "/member/readings",
   "/member/events",
-  "/member/scrabble",
+  "/member/tournois",
   "/member/quiz",
   "/member/rewards",
   "/member/notifications",
@@ -137,7 +138,7 @@ test("console sans erreur sur le site, l'espace membre et l'administration", asy
 });
 
 test("clavier : le premier Tab mène au lien d'évitement, le focus se voit", async ({ page }) => {
-  for (const path of ["/", "/library", "/scrabble"]) {
+  for (const path of ["/", "/library", "/tournois"]) {
     await page.goto(path);
     await page.keyboard.press("Tab");
     const focused = page.locator(":focus");
@@ -157,7 +158,7 @@ test("clavier : le premier Tab mène au lien d'évitement, le focus se voit", as
 test("moins de mouvement : aucune animation ne dure", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
-  for (const path of ["/", "/activities", "/scrabble"]) {
+  for (const path of ["/", "/activities", "/tournois"]) {
     await page.goto(path);
     const longest = await page.evaluate(() =>
       Math.max(

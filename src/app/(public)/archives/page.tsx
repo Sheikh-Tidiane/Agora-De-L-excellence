@@ -68,10 +68,17 @@ async function Archive({ searchParams }: Pick<Props, "searchParams">) {
   const activity = activityBySlug(
     typeof params.activite === "string" ? params.activite : undefined,
   );
-  const [all, allReviews, allPalmares] = await Promise.all([
+  const [all, allReviews, scrabblePalmares, chessPalmares] = await Promise.all([
     getArchive(),
     getArchivedReviews(),
-    getPalmares(),
+    getPalmares("SCRABBLE"),
+    getPalmares("ECHECS"),
+  ]);
+  // Palmarès tenus par jeu ; les deux relèvent des Tournois de l'esprit.
+  const allPalmares = [...scrabblePalmares, ...chessPalmares];
+  const gameOf = new Map([
+    ...scrabblePalmares.map((p) => [p.slug, "SCRABBLE"] as const),
+    ...chessPalmares.map((p) => [p.slug, "ECHECS"] as const),
   ]);
   const yearOf = (date: Date) => String(date.getUTCFullYear());
   const years = [
@@ -97,7 +104,7 @@ async function Archive({ searchParams }: Pick<Props, "searchParams">) {
           (review) => !year || (review.approvedAt && yearOf(review.approvedAt) === year),
         );
   const palmares =
-    activity && activity.slug !== "tournois-de-scrabble"
+    activity && activity.slug !== "tournois-de-l-esprit"
       ? []
       : allPalmares.filter((entry) => !year || yearOf(entry.startsAt) === year);
   const byYear = new Map<string, ArchiveEntry[]>();
@@ -184,7 +191,12 @@ async function Archive({ searchParams }: Pick<Props, "searchParams">) {
           </section>
         ))
       )}
-      {palmares.length > 0 ? <ArchivedPalmares entries={palmares} /> : null}
+      {(["SCRABBLE", "ECHECS"] as const).map((game) => {
+        const ofGame = palmares.filter((entry) => gameOf.get(entry.slug) === game);
+        return ofGame.length > 0 ? (
+          <ArchivedPalmares key={game} game={game} entries={ofGame} />
+        ) : null;
+      })}
       {reviews.length > 0 ? <ArchivedReviews reviews={reviews} /> : null}
     </>
   );

@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { cacheTags, publicCacheLife } from "@/lib/cache-tags";
 import { prisma } from "@/lib/prisma";
+import type { GameCode } from "@/features/scrabble/rules";
 import {
   readCurrentRecords,
   readPalmares,
@@ -53,11 +54,12 @@ export type { MonthlyRow, MonthlyScrabbleRanking } from "@/features/scrabble/mon
 
 // --- Public (en cache) ---
 
-export async function getPublicTournaments(): Promise<PublicTournamentSummary[]> {
+/** Le jeu fait partie de la clé du cache : un jeu n'affiche jamais les tournois de l'autre. */
+export async function getPublicTournaments(game: GameCode): Promise<PublicTournamentSummary[]> {
   "use cache";
   cacheLife(publicCacheLife);
   cacheTag(cacheTags.scrabble);
-  return readPublicTournaments(prisma);
+  return readPublicTournaments(game, prisma);
 }
 
 export async function getPublicTournament(slug: string): Promise<PublicTournament | null> {
@@ -67,27 +69,31 @@ export async function getPublicTournament(slug: string): Promise<PublicTournamen
   return readPublicTournament(slug, prisma);
 }
 
-export async function getPalmares(): Promise<PalmaresEntry[]> {
+export async function getPalmares(game: GameCode): Promise<PalmaresEntry[]> {
   "use cache";
   cacheLife(publicCacheLife);
   cacheTag(cacheTags.scrabble);
-  return readPalmares(prisma);
+  return readPalmares(game, prisma);
 }
 
-export async function getCurrentRecords(): Promise<PublicRecord[]> {
+export async function getCurrentRecords(game: GameCode): Promise<PublicRecord[]> {
   "use cache";
   cacheLife(publicCacheLife);
   cacheTag(cacheTags.scrabble);
-  return readCurrentRecords(prisma);
+  return readCurrentRecords(game, prisma);
 }
 
 // --- Membre (sans cache : dépend du visiteur) ---
 
 export async function getMonthlyScrabbleRanking(input: {
   viewerId: string | null;
+  game: GameCode;
   now?: Date;
 }): Promise<MonthlyScrabbleRanking> {
-  return monthly({ viewerId: input.viewerId, now: input.now ?? new Date() }, prisma);
+  return monthly(
+    { viewerId: input.viewerId, game: input.game, now: input.now ?? new Date() },
+    prisma,
+  );
 }
 
 export async function getMemberTournamentHistory(userId: string): Promise<MemberTournamentEntry[]> {

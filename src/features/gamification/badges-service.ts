@@ -18,6 +18,21 @@ import { assertMember, runInTransaction } from "@/features/gamification/ledger";
  * présence décochée ne le reprend pas (docs/DECISIONS.md, section 11).
  */
 
+async function tournamentWins(db: Db, userId: string, game: "SCRABBLE" | "ECHECS") {
+  const wins = await db.pointTransaction.findMany({
+    where: { userId, sourceType: "TOURNAMENT", points: { gt: 0 }, reversedBy: { is: null } },
+    select: { sourceId: true },
+  });
+  const ids = wins.flatMap((w) => (w.sourceId ? [w.sourceId] : []));
+  if (ids.length === 0) return 0;
+  const ofGame = new Set(
+    (await db.tournament.findMany({ where: { id: { in: ids }, game }, select: { id: true } })).map(
+      (t) => t.id,
+    ),
+  );
+  return ids.filter((id) => ofGame.has(id)).length;
+}
+
 /** Mesure les critères demandés pour un membre, à partir des faits validés (pas des intentions). */
 export async function measureCriteria(
   userId: string,
@@ -44,6 +59,10 @@ export async function measureCriteria(
       db.pointTransaction.count({
         where: { userId, sourceType: "TOURNAMENT", points: { gt: 0 }, reversedBy: { is: null } },
       }),
+    // Victoires dans un tournoi d'un jeu (Scrabble ou échecs) : `sourceId` est l'identifiant du
+    // tournoi (pas une relation) ; on lit d'abord les tournois du jeu.
+    SCRABBLE_TOURNAMENTS_WON: () => tournamentWins(db, userId, "SCRABBLE"),
+    ECHECS_TOURNAMENTS_WON: () => tournamentWins(db, userId, "ECHECS"),
     TOTAL_POINTS: async () =>
       (await db.pointTransaction.aggregate({ where: { userId }, _sum: { points: true } }))._sum
         .points ?? 0,

@@ -32,6 +32,8 @@ export type PublicEvent = {
   /** Date de publication du compte rendu ; `null` s'il n'y en a pas (ou pas encore publié). */
   reportPublishedAt: Date | null;
   updatedAt: Date;
+  /** Initiation ou tournoi : jeu précisé ; `null` = les deux, ou non précisé. */
+  game: "SCRABBLE" | "ECHECS" | null;
 };
 
 /** Le lien de visio n'en fait pas partie : il n'est lu que pour un membre inscrit. */
@@ -56,6 +58,7 @@ const eventSelect = {
   speakerTitle: true,
   speakerMode: true,
   reportPublishedAt: true,
+  game: true,
   // Agenda (.ics) : version de la rencontre. Jamais le lien de visio ici.
   updatedAt: true,
 };

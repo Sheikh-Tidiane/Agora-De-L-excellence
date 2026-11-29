@@ -14,17 +14,22 @@ import {
   deleteRoundAction,
   setRoundStatusAction,
 } from "@/features/scrabble/actions";
-import { roundStatusLabels } from "@/features/scrabble/components/labels";
+import { chessResultLabels, roundStatusLabels } from "@/features/scrabble/components/labels";
 import type { AdminTournament } from "@/features/scrabble/queries";
 
 type Round = AdminTournament["rounds"][number];
 
+/** Valeur du joueur B pour une exemption (échecs). */
+const BYE = "__exempt__";
+
 function MatchForm({
   roundId,
   players,
+  chess,
 }: {
   roundId: string;
   players: { id: string; name: string }[];
+  chess: boolean;
 }) {
   const { run, pending, toast } = useAdminAction();
   const [a, setA] = useState("");
@@ -40,11 +45,11 @@ function MatchForm({
             createMatchAction({
               roundId,
               participantAId: a,
-              participantBId: b,
+              participantBId: b === BYE ? null : b,
               tableNumber: table ? Number(table) : null,
             }),
           {
-            success: "Partie ajoutée.",
+            success: b === BYE ? "Exemption ajoutée." : "Partie ajoutée.",
             onSuccess: () => {
               setA("");
               setB("");
@@ -56,10 +61,10 @@ function MatchForm({
     >
       {(
         [
-          [a, setA, "Joueur A"],
-          [b, setB, "Joueur B"],
+          [a, setA, chess ? "Blancs" : "Joueur A", false],
+          [b, setB, chess ? "Noirs" : "Joueur B", chess],
         ] as const
-      ).map(([value, setValue, label]) => (
+      ).map(([value, setValue, label, withBye]) => (
         <Select
           key={label}
           aria-label={label}
@@ -68,6 +73,7 @@ function MatchForm({
           className="h-11"
         >
           <option value="">{label}</option>
+          {withBye ? <option value={BYE}>Exempt (sans adversaire, 1 point)</option> : null}
           {players.map((player) => (
             <option key={player.id} value={player.id}>
               {player.name}
@@ -93,13 +99,15 @@ function MatchForm({
 
 /**
  * Manches du tournoi : état, avancée de la saisie, lien vers la saisie des scores (utilisable sur
- * téléphone). En classique, les appariements sont saisis à la main pour chaque manche.
+ * téléphone). En classique et aux échecs, les appariements sont saisis à la main pour chaque
+ * manche (pas d'appariement automatique) ; aux échecs, une exemption par manche au plus.
  */
 export function RoundsPanel({
   tournamentId,
   rounds,
   entry,
   classic,
+  chess = false,
   players,
   canPlay,
   locked,
@@ -108,6 +116,8 @@ export function RoundsPanel({
   rounds: Round[];
   entry: AdminTournament["entry"];
   classic: boolean;
+  /** Échecs : Blancs / Noirs, exemption, résultat par partie. */
+  chess?: boolean;
   players: { id: string; name: string }[];
   /** État du tournoi qui permet de préparer manches et scores. */
   canPlay: boolean;
@@ -160,7 +170,7 @@ export function RoundsPanel({
                   </StatusPill>
                   {progress ? (
                     <span className="petit text-gris tabular-nums">
-                      {progress.entered}/{progress.expected} scores
+                      {progress.entered}/{progress.expected} {chess ? "résultats" : "scores"}
                     </span>
                   ) : null}
                   <div className="ml-auto flex flex-wrap items-center gap-1">
@@ -185,10 +195,12 @@ export function RoundsPanel({
                       href={`/admin/scrabble/${tournamentId}/rounds/${round.id}`}
                       className="lien inline-flex min-h-11 items-center gap-1 px-2"
                     >
-                      Scores
+                      {chess ? "Résultats" : "Scores"}
                       <ArrowRight aria-hidden="true" className="size-4" />
                     </Link>
-                    {!locked && round.scores.length === 0 ? (
+                    {!locked &&
+                    round.scores.length === 0 &&
+                    round.matches.every((m) => !m.chessResult || m.chessResult === "BYE") ? (
                       <Button
                         size="icone"
                         variant="discret"
@@ -216,10 +228,23 @@ export function RoundsPanel({
                               {match.tableNumber ? `Table ${match.tableNumber}` : "—"}
                             </span>
                             <span className="min-w-0 flex-1">
-                              {nameOf.get(match.participantAId)} contre{" "}
-                              {nameOf.get(match.participantBId)}
+                              {match.participantBId ? (
+                                <>
+                                  {nameOf.get(match.participantAId)} contre{" "}
+                                  {nameOf.get(match.participantBId)}
+                                </>
+                              ) : (
+                                <>{nameOf.get(match.participantAId)} · exempt</>
+                              )}
+                              {chess && match.chessResult && match.participantBId ? (
+                                <span className="text-gris">
+                                  {" "}
+                                  · {chessResultLabels[match.chessResult]}
+                                </span>
+                              ) : null}
                             </span>
-                            {!locked && match.status === "SCHEDULED" ? (
+                            {!locked &&
+                            (match.status === "SCHEDULED" || match.chessResult === "BYE") ? (
                               <Button
                                 size="sm"
                                 variant="discret"
@@ -240,7 +265,7 @@ export function RoundsPanel({
                       <p className="petit text-gris">Aucune partie appariée.</p>
                     )}
                     {!locked && round.status !== "COMPLETED" ? (
-                      <MatchForm roundId={round.id} players={players} />
+                      <MatchForm roundId={round.id} players={players} chess={chess} />
                     ) : null}
                   </div>
                 ) : null}

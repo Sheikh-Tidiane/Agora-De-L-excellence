@@ -42,6 +42,7 @@ export const tournamentValid = {
   name: "Tournoi de Scrabble de mars",
   description: "",
   rules: "",
+  game: "SCRABBLE",
   format: "INDIVIDUAL",
   gameMode: "DUPLICATE",
   rankingRule: "CUMULATIVE_SCORE",
@@ -55,6 +56,7 @@ export const tournamentValid = {
 };
 
 const recordValid = {
+  game: "SCRABBLE",
   category: "Meilleur score sur une partie",
   value: "512 points",
   userId: null,
@@ -63,6 +65,8 @@ const recordValid = {
 
 export const scrabbleCases: Case[] = [
   c("createTournamentAction", scrabble.createTournamentAction, manage, tournamentValid, {
+    "jeu inconnu": { ...tournamentValid, game: "DAMES" },
+    "jeu manquant": { ...tournamentValid, game: undefined },
     "nom trop court": { ...tournamentValid, name: "ab" },
     "format inconnu": { ...tournamentValid, format: "SOLO" },
     "date illisible": { ...tournamentValid, startsAt: "demain" },
@@ -204,6 +208,18 @@ export const scrabbleCases: Case[] = [
   ),
   c("deleteMatchAction", scrabble.deleteMatchAction, manage, { matchId: ID }, badIds("matchId")),
   c(
+    "saveChessResultAction",
+    scrabble.saveChessResultAction,
+    ["scores.enter"],
+    { matchId: ID, result: "DRAW" },
+    {
+      ...badIds("matchId", { result: "DRAW" }),
+      "résultat inconnu": { matchId: ID, result: "PAT" },
+      "exemption saisie à la main": { matchId: ID, result: "BYE" },
+      "résultat manquant": { matchId: ID },
+    },
+  ),
+  c(
     "saveScoresAction",
     scrabble.saveScoresAction,
     ["scores.enter"],
@@ -268,6 +284,7 @@ export const scrabbleCases: Case[] = [
   ),
   c("createRecordAction", scrabble.createRecordAction, manage, recordValid, {
     "sans détenteur": { ...recordValid, holderName: "" },
+    "jeu inconnu": { ...recordValid, game: "GO" },
     "deux détenteurs": { ...recordValid, userId: ID },
     "valeur géante": { ...recordValid, value: "x".repeat(61) },
   }),

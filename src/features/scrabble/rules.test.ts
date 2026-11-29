@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  gameSlugs,
+  parseGame,
+  tournamentsPublicPath,
   adminPlayerName,
   canTransition,
   expectedEntries,
@@ -53,7 +56,7 @@ describe("libellés", () => {
   it("place en toutes lettres et adresse publique", () => {
     expect(placeLabel(1)).toBe("à la 1re place");
     expect(placeLabel(3)).toBe("à la 3e place");
-    expect(tournamentPublicPath("tournoi-de-mars")).toBe("/scrabble/tournoi-de-mars");
+    expect(tournamentPublicPath("tournoi-de-mars")).toBe("/tournois/tournoi-de-mars");
   });
 });
 
@@ -87,5 +90,31 @@ describe("état de saisie d'une manche", () => {
         scoredParticipantIds: ["a"],
       }),
     ).toEqual({ expected: 2, entered: 1, missing: ["b"] });
+  });
+});
+
+describe("jeux des Tournois de l'esprit", () => {
+  it("jeu demandé par ?jeu= : Scrabble par défaut", () => {
+    expect(parseGame("echecs")).toBe("ECHECS");
+    expect(parseGame("scrabble")).toBe("SCRABBLE");
+    expect(parseGame(undefined)).toBe("SCRABBLE");
+    expect(parseGame(["echecs"])).toBe("SCRABBLE");
+    expect(tournamentsPublicPath("ECHECS")).toBe(`/tournois?jeu=${gameSlugs.ECHECS}`);
+  });
+
+  it("aux échecs, la saisie attendue est un résultat par partie (l'exemption est déjà jouée)", () => {
+    expect(
+      expectedEntries({
+        classic: true,
+        chess: true,
+        activeParticipantIds: ["a", "b", "c", "d", "e"],
+        matches: [
+          { participantAId: "a", participantBId: "b", chessResult: "DRAW" },
+          { participantAId: "c", participantBId: "d", chessResult: null },
+          { participantAId: "e", participantBId: null, chessResult: "BYE" },
+        ],
+        scoredParticipantIds: [],
+      }),
+    ).toEqual({ expected: 3, entered: 2, missing: ["c", "d"] });
   });
 });

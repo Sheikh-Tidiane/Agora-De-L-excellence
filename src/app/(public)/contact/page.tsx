@@ -49,9 +49,7 @@ export default async function ContactPage() {
 
         <aside className="mt-14 lg:col-span-4 lg:col-start-9 lg:mt-0">
           <h2 className="surtitre">{club.name}</h2>
-          <p className="mt-3 font-serif text-[1.375rem] leading-snug">
-            {site.baseline} à {site.city}.
-          </p>
+          <p className="mt-3 font-serif text-[1.375rem] leading-snug">{site.tagline}.</p>
 
           {coordinates.length > 0 ? (
             <dl className="mt-6 border-t border-indigo/20">

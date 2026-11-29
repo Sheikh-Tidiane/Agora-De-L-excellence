@@ -43,9 +43,11 @@ export const tournamentSchema = z.object({
   name: z.string().trim().min(3, "Au moins 3 caractères.").max(120, "Pas plus de 120 caractères."),
   description: optionalText(2000),
   rules: optionalText(5000),
+  /** Scrabble ou échecs. Aux échecs, format, mode et règle sont imposés (voir `tournamentShape`). */
+  game: z.enum(["SCRABBLE", "ECHECS"], { error: "Choisissez le jeu." }),
   format: z.enum(["INDIVIDUAL", "TEAMS"]),
   gameMode: z.enum(["DUPLICATE", "CLASSIC"]),
-  rankingRule: z.enum(["WINS_SCORE_SPREAD", "CUMULATIVE_SCORE"]),
+  rankingRule: z.enum(["WINS_SCORE_SPREAD", "CUMULATIVE_SCORE", "ECHECS_POINTS"]),
   isInterclub: z.boolean(),
   countsForMonthly: z.boolean(),
   location: optionalText(160),
@@ -62,6 +64,22 @@ export const tournamentSchema = z.object({
 });
 export type TournamentInput = z.input<typeof tournamentSchema>;
 export type TournamentData = z.output<typeof tournamentSchema>;
+
+/**
+ * Forme imposée par le jeu. Échecs : individuel, partie à deux, classement aux points (Buchholz,
+ * puis victoires). Scrabble : la règle des échecs n'existe pas (Scrabble classique par défaut).
+ * Même règle en base : contrainte « Tournament_chess_shape ».
+ */
+export function tournamentShape<
+  T extends Pick<TournamentData, "game" | "format" | "gameMode" | "rankingRule">,
+>(data: T): T {
+  if (data.game === "ECHECS") {
+    return { ...data, format: "INDIVIDUAL", gameMode: "CLASSIC", rankingRule: "ECHECS_POINTS" };
+  }
+  return data.rankingRule === "ECHECS_POINTS"
+    ? { ...data, rankingRule: "WINS_SCORE_SPREAD" }
+    : data;
+}
 
 export const updateTournamentSchema = tournamentSchema.extend({ id });
 export const tournamentIdSchema = z.object({ tournamentId: id });
@@ -116,7 +134,11 @@ export const createMatchSchema = z
   .object({
     roundId: id,
     participantAId: id,
-    participantBId: id,
+    /** Aux échecs, `null` : exemption (un point, sans adversaire). */
+    participantBId: id
+      .nullable()
+      .optional()
+      .transform((v) => v ?? null),
     tableNumber: z
       .number()
       .int()
@@ -153,10 +175,27 @@ export const saveScoresSchema = z.object({
 });
 export type SaveScoresInput = z.input<typeof saveScoresSchema>;
 
+/** Résultat d'une partie d'échecs ; `null` efface le résultat. */
+export const CHESS_RESULTS = [
+  "A_WIN",
+  "DRAW",
+  "B_WIN",
+  "A_FORFEIT",
+  "B_FORFEIT",
+  "DOUBLE_FORFEIT",
+] as const;
+export const chessResultSchema = z.object({
+  matchId: id,
+  result: z.enum(CHESS_RESULTS, { error: "Résultat inconnu." }).nullable(),
+});
+export type ChessResultInput = z.input<typeof chessResultSchema>;
+
 export const invalidateResultsSchema = z.object({ tournamentId: id, reason });
 
 export const recordSchema = z
   .object({
+    /** Les records sont tenus séparément pour chaque jeu. */
+    game: z.enum(["SCRABBLE", "ECHECS"], { error: "Choisissez le jeu." }),
     category: z
       .string()
       .trim()

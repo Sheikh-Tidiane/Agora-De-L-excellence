@@ -1,3 +1,5 @@
+import type { GameCode } from "@/features/scrabble/rules";
+import type { RankingRuleCode } from "@/features/scrabble/ranking";
 import { prisma, type Db } from "@/lib/prisma";
 import { adminPlayerName, type TournamentStatusCode } from "@/features/scrabble/rules";
 import { loadTournamentSheet, type LoadedRound } from "@/features/scrabble/standings";
@@ -12,6 +14,7 @@ export type AdminTournamentRow = {
   slug: string;
   name: string;
   status: TournamentStatusCode;
+  game: GameCode;
   format: "INDIVIDUAL" | "TEAMS";
   gameMode: "DUPLICATE" | "CLASSIC";
   startsAt: Date;
@@ -32,6 +35,7 @@ export async function readAdminTournaments(db: Db = prisma): Promise<AdminTourna
       slug: true,
       name: true,
       status: true,
+      game: true,
       format: true,
       gameMode: true,
       startsAt: true,
@@ -70,7 +74,8 @@ export type AdminTournament = {
   status: TournamentStatusCode;
   format: "INDIVIDUAL" | "TEAMS";
   gameMode: "DUPLICATE" | "CLASSIC";
-  rankingRule: "WINS_SCORE_SPREAD" | "CUMULATIVE_SCORE";
+  game: GameCode;
+  rankingRule: RankingRuleCode;
   isInterclub: boolean;
   countsForMonthly: boolean;
   location: string | null;
@@ -108,6 +113,7 @@ export async function readAdminTournament(
       status: true,
       format: true,
       gameMode: true,
+      game: true,
       rankingRule: true,
       isInterclub: true,
       countsForMonthly: true,
@@ -216,6 +222,7 @@ export async function readAdminRecords(db: Db = prisma) {
     ],
     select: {
       id: true,
+      game: true,
       category: true,
       value: true,
       userId: true,
@@ -240,6 +247,7 @@ export type MemberTournamentEntry = {
   slug: string;
   name: string;
   status: TournamentStatusCode;
+  game: GameCode;
   startsAt: Date;
   format: "INDIVIDUAL" | "TEAMS";
   withdrawn: boolean;
@@ -268,6 +276,7 @@ export async function readMemberTournamentHistory(
           slug: true,
           name: true,
           status: true,
+          game: true,
           startsAt: true,
           format: true,
           resultsPublishedAt: true,
@@ -293,6 +302,7 @@ export async function readMemberTournamentHistory(
       slug: t.slug,
       name: t.name,
       status: t.status,
+      game: t.game,
       startsAt: t.startsAt,
       format: t.format,
       withdrawn: row.withdrawnAt !== null,

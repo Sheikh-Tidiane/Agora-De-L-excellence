@@ -12,7 +12,7 @@ describe("onglets de l'espace membre", () => {
       "Accueil",
       "Lectures",
       "Événements",
-      "Scrabble",
+      "Tournois",
       "Profil",
     ]);
   });
@@ -29,7 +29,7 @@ describe("onglets de l'espace membre", () => {
     expect(activeMemberTab("/member/events")).toBe("events");
     expect(activeMemberTab("/member/profile")).toBe("profile");
     expect(activeMemberTab("/member/card")).toBe("profile");
-    expect(activeMemberTab("/member/scrabble")).toBe("scrabble");
+    expect(activeMemberTab("/member/tournois")).toBe("scrabble");
     expect(activeMemberTab("/member/quiz/echauffement")).toBe("scrabble");
     expect(activeMemberTab("/member/notifications")).toBe("home");
     expect(activeMemberTab("/membership")).toBeNull();
@@ -45,7 +45,7 @@ describe("onglets de l'espace membre", () => {
     expect(activeMemberTab("/member/readings/ckxyz")).toBe("readings");
     expect(tabTapScrollsToTop("/member/readings/ckxyz", "/member/readings")).toBe(false);
     expect(tabTapScrollsToTop("/member/card", "/member/profile")).toBe(false);
-    expect(tabTapScrollsToTop("/member/quiz/echauffement", "/member/scrabble")).toBe(false);
+    expect(tabTapScrollsToTop("/member/quiz/echauffement", "/member/tournois")).toBe(false);
     expect(tabTapScrollsToTop("/member/notifications", "/member")).toBe(false);
   });
 });

@@ -5,19 +5,25 @@ import { uniqueSlug } from "@/lib/slug";
 import { runInTransaction } from "@/features/gamification/ledger";
 import { assertNotValidated, lockTournament } from "@/features/scrabble/guards";
 import { canTransition, statusLabels, type TournamentStatusCode } from "@/features/scrabble/rules";
-import type { TournamentData } from "@/features/scrabble/schemas";
+import { tournamentShape, type TournamentData } from "@/features/scrabble/schemas";
 
 /**
  * Tournois : création, modification, cycle de vie (DRAFT → REGISTRATION_OPEN → IN_PROGRESS →
- * COMPLETED, ou CANCELLED), archivage. Lien facultatif à une rencontre de Scrabble.
+ * COMPLETED, ou CANCELLED), archivage. Lien facultatif à une rencontre d'initiation ou de tournoi
+ * (Tournois de l'esprit) : la rencontre prend le jeu du tournoi.
  */
 const SCRABBLE_EVENT_TYPES = ["TOURNOI_SCRABBLE", "INITIATION_SCRABBLE"] as const;
 
-async function checkEvent(tx: Db, eventId: string | null, tournamentId: string | null) {
+async function checkEvent(
+  tx: Db,
+  eventId: string | null,
+  tournamentId: string | null,
+  game: "SCRABBLE" | "ECHECS",
+) {
   if (!eventId) return;
   const event = await tx.event.findFirst({
     where: { id: eventId, archivedAt: null },
-    select: { activities: true, tournament: { select: { id: true } } },
+    select: { activities: true, game: true, tournament: { select: { id: true } } },
   });
   if (!event) {
     throw new AppError("VALIDATION", undefined, {
@@ -29,7 +35,17 @@ async function checkEvent(tx: Db, eventId: string | null, tournamentId: string |
     !event.activities.some((code) => (SCRABBLE_EVENT_TYPES as readonly string[]).includes(code))
   ) {
     throw new AppError("VALIDATION", undefined, {
-      fieldErrors: { eventId: "Choisissez une rencontre de Scrabble (tournoi ou initiation)." },
+      fieldErrors: { eventId: "Choisissez une rencontre de tournoi ou d’initiation." },
+    });
+  }
+  if (event.game && event.game !== game) {
+    throw new AppError("VALIDATION", undefined, {
+      fieldErrors: {
+        eventId:
+          event.game === "ECHECS"
+            ? "Cette rencontre est annoncée pour les échecs."
+            : "Cette rencontre est annoncée pour le Scrabble.",
+      },
     });
   }
   if (event.tournament && event.tournament.id !== tournamentId) {
@@ -53,8 +69,9 @@ export async function createTournament(
   db: Db = prisma,
 ): Promise<{ id: string; slug: string }> {
   checkDates(data);
+  data = tournamentShape(data);
   return runInTransaction(db, async (tx) => {
-    await checkEvent(tx, data.eventId, null);
+    await checkEvent(tx, data.eventId, null, data.game);
     const slug = await uniqueSlug(
       data.name,
       async (candidate) => (await tx.tournament.count({ where: { slug: candidate } })) > 0,
@@ -64,6 +81,10 @@ export async function createTournament(
       data: { ...data, slug },
       select: { id: true, slug: true },
     });
+    // La fiche de la rencontre liée précise le jeu.
+    if (data.eventId) {
+      await tx.event.update({ where: { id: data.eventId }, data: { game: data.game } });
+    }
     await audit(
       {
         actorId,
@@ -88,20 +109,28 @@ export async function updateTournament(
   db: Db = prisma,
 ): Promise<void> {
   checkDates(data);
+  data = tournamentShape(data);
   await runInTransaction(db, async (tx) => {
     const current = await lockTournament(tx, id);
     assertNotValidated(current);
-    if (current.format !== data.format || current.gameMode !== data.gameMode) {
+    if (
+      current.game !== data.game ||
+      current.format !== data.format ||
+      current.gameMode !== data.gameMode
+    ) {
       const rounds = await tx.round.count({ where: { tournamentId: id } });
       if (rounds > 0) {
         throw new AppError(
           "CONFLICT",
-          "Le format et le mode de jeu ne se changent plus une fois des manches créées.",
+          "Le jeu, le format et le mode de jeu ne se changent plus une fois des manches créées.",
         );
       }
     }
-    await checkEvent(tx, data.eventId, id);
+    await checkEvent(tx, data.eventId, id, data.game);
     await tx.tournament.update({ where: { id }, data });
+    if (data.eventId) {
+      await tx.event.update({ where: { id: data.eventId }, data: { game: data.game } });
+    }
   });
 }
 

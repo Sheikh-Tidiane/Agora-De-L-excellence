@@ -35,6 +35,7 @@ export const blankEvent: EventInput = {
   capacity: "",
   isPublic: false,
   cancellationDeadlineHours: "",
+  game: "",
 };
 
 /** Fiche d'un événement : création (brouillon) ou modification. */
@@ -76,6 +77,10 @@ export function EventForm({
     }
   }, [checked, primary, form]);
   const activitiesError = form.formState.errors.activities?.message as string | undefined;
+  // Initiation ou tournoi de l'esprit : le jeu se précise (Scrabble, échecs, ou les deux).
+  const withGame = checked.some(
+    (code) => code === "INITIATION_SCRABBLE" || code === "TOURNOI_SCRABBLE",
+  );
   const primaryOptions = eventTypeCodes
     .filter((code) => checked.includes(code))
     .map((value) => ({ value, label: eventTypeLabels[value] }));
@@ -103,6 +108,20 @@ export function EventForm({
           </p>
         ) : null}
       </fieldset>
+      {withGame ? (
+        <SelectField
+          form={form}
+          name="game"
+          idPrefix="evt"
+          label="Jeu"
+          hint="Précisé sur la fiche de la rencontre. Un tournoi lié impose son jeu."
+          options={[
+            { value: "", label: "Scrabble et échecs (ou non précisé)" },
+            { value: "SCRABBLE", label: "Scrabble" },
+            { value: "ECHECS", label: "Échecs" },
+          ]}
+        />
+      ) : null}
       <div className="grid gap-5 md:grid-cols-2">
         <SelectField
           form={form}

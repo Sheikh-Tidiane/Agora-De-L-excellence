@@ -63,9 +63,12 @@ export const ROLES = {
     description: "Gère les fiches de livres et les sélections de lecture.",
     permissions: ["admin.access", "books.manage", "readings.validate", "reviews.moderate"],
   },
+  // Code historique `scrabble` conservé : `seed --acces-seulement` renomme le rôle sans toucher
+  // aux personnes qui l'ont déjà.
   scrabble: {
-    name: "Responsable Scrabble",
-    description: "Gère les tournois, participants, scores et résultats.",
+    name: "Responsable des tournois",
+    description:
+      "Gère les tournois de l’esprit (Scrabble et échecs) : participants, scores, résultats et records.",
     permissions: ["admin.access", "tournaments.manage", "scores.enter", "results.publish"],
   },
   admin: {

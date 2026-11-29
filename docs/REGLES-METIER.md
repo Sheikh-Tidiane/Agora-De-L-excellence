@@ -48,7 +48,7 @@ Rôles cumulables, moindre privilège. Source : `src/lib/permissions/catalog.ts`
 | Membre                    | Espace membre                                                                                                                                                                                   |
 | Responsable communication | Administration ; articles ; quiz (phase 4) ; messages de contact                                                                                                                                |
 | Responsable bibliothèque  | Administration ; livres, auteurs, catégories, livre du mois ; validation des livres terminés ; modération des critiques                                                                         |
-| Responsable Scrabble      | Administration ; tournois ; saisie des scores ; validation et publication des résultats                                                                                                         |
+| Responsable des tournois  | Administration ; tournois ; saisie des scores ; validation et publication des résultats                                                                                                         |
 | Administrateur            | Administration ; articles ; bibliothèque ; adhésions ; membres ; événements ; présences ; points et barème ; badge manuel ; quiz ; messages de contact ; exports ; paramètres ; journal d'audit |
 | Super administrateur      | Tout, dont les comptes administratifs et les rôles                                                                                                                                              |
 
@@ -353,7 +353,34 @@ Précisions de mise en œuvre (détail : `docs/DECISIONS.md`, section « Phase 4
 | Compteur | « présents / inscrits » de l'écran de scan compte les invités confirmés                                                                                                     |
 | Avis     | Pointé présent, l'invité reçoit le lendemain la demande d'avis (voir « Avis après la rencontre »)                                                                           |
 
-## Scrabble
+## Tournois de l'esprit (Scrabble et échecs)
+
+Activité « Les Tournois de l’esprit » (anciennement « Les Tournois de Scrabble », renommée le 29/11/2026). Chaque tournoi porte un jeu : **Scrabble** ou **échecs** (`Tournament.game` ; les tournois antérieurs sont classés Scrabble par la migration `20261203100100_jeu_des_tournois`). Adresses publiques : `/tournois?jeu=scrabble|echecs` et `/tournois/<adresse>` ; les anciennes adresses `/scrabble` redirigent (308).
+
+| Règle              | Valeur                                                                                                                                                                                                                       |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Jeu                | Choisi à la création ; ne change plus dès la première manche                                                                                                                                                                 |
+| Séparation par jeu | Classement mensuel, palmarès et records tenus séparément pour chaque jeu (site public : onglets ; espace membre : un classement par jeu ; administration : filtre et onglets des records)                                    |
+| Types d'événements | « Initiation aux jeux de l’esprit » et « Tournoi de l’esprit » (codes `INITIATION_SCRABBLE`, `TOURNOI_SCRABBLE` conservés) ; le jeu est précisé sur la fiche (Scrabble, échecs, ou les deux) ; un tournoi lié impose son jeu |
+| Points et badges   | Mêmes règles pour les deux jeux (`tournament_win`) ; badges « Maître des lettres » (victoire au Scrabble) et « Maître de l’échiquier » (victoire aux échecs)                                                                 |
+| Rôle               | « Responsable des tournois » (code `scrabble` conservé, mêmes permissions)                                                                                                                                                   |
+
+### Échecs
+
+| Règle         | Valeur                                                                                                                                                                                               |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Formule       | Individuel, parties à deux ; imposée (contrainte `Tournament_chess_shape`). Pas de format par équipes : un vrai match par équipes (échiquiers ordonnés, points de match) demanderait un autre modèle |
+| Appariement   | Saisi par le responsable, manche par manche (pas d'appariement automatique). Joueur A = Blancs, joueur B = Noirs                                                                                     |
+| Résultats     | Victoire 1, nulle ½, défaite 0. Forfait : 0 pour l'absent, 1 pour le présent ; double forfait : 0 et 0                                                                                               |
+| Exemption     | Au plus une par manche : le joueur sans adversaire marque 1 point, sans victoire                                                                                                                     |
+| Classement    | Points, puis **Buchholz** (somme des points finaux des adversaires rencontrés sur l'échiquier), puis nombre de victoires ; égalité parfaite sur les trois : même rang (1, 1, 3)                      |
+| Buchholz      | Simplification de la règle FIDE : une exemption ou un forfait n'apporte rien (pas d'« adversaire virtuel »). À confirmer par le comité                                                               |
+| Victoires     | Gagnées sur l'échiquier ou par forfait de l'adversaire ; l'exemption n'en est pas une                                                                                                                |
+| Joueur retiré | Garde ses parties (ses points comptent dans le Buchholz de ses adversaires), classé après les autres, jamais vainqueur                                                                               |
+| Validation    | Refusée tant qu'une partie n'a pas de résultat ; ensuite comme au Scrabble (rangs figés, points de victoire, publication)                                                                            |
+| Calcul        | `src/features/scrabble/chess-ranking.ts` (pur, testé dans `chess-ranking.test.ts` et `echecs.db.test.ts`)                                                                                            |
+
+### Scrabble
 
 | Règle                       | Valeur                                                                                                                   |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -365,7 +392,7 @@ Précisions de mise en œuvre (détail : `docs/DECISIONS.md`, section « Phase 4
 | Classement par défaut       | Victoires, puis cumul des scores, puis différentiel. En duplicate : cumul des scores. Choisi par tournoi (`rankingRule`) |
 | Forfait (n° 17)             | Défaite, score 0                                                                                                         |
 | Appariements                | Saisis par le responsable (pas d'appariement automatique en V1)                                                          |
-| Publication                 | Résultats visibles seulement après validation par le responsable Scrabble                                                |
+| Publication                 | Résultats visibles seulement après validation par le responsable des tournois                                            |
 | Tournoi ↔ événement (n° 15) | Lien facultatif ; l'inscription au tournoi vaut inscription à l'événement                                                |
 
 État : **appliquée** pour la couche serveur (phase 4, partie C : `src/features/scrabble/`, tests contre la base réelle). Détail : `docs/DECISIONS.md`, section 13.
@@ -384,7 +411,7 @@ Précisions de mise en œuvre (détail : `docs/DECISIONS.md`, section « Phase 4
 | Classement mensuel           | Tournois comptés, publiés dans le mois : `classés − rang + 1` points par tournoi ; membres seulement, retrait des classements respecté |
 | Noms publics                 | Membre : prénom + initiale (« Membre de l’Agora » s'il s'est retiré des classements) ; extérieur : nom saisi et club                   |
 | Lien à une rencontre (n° 15) | Inscrire un membre au tournoi l'inscrit à la rencontre (confirmé, sans contrôle de capacité) ; l'inverse n'est pas fait                |
-| Exemption (« bye »)          | Non modélisée : un score sans partie est refusé en classique. À trancher par le comité                                                 |
+| Exemption (« bye »)          | Au Scrabble : non modélisée (un score sans partie est refusé en classique). Aux échecs : voir ci-dessus                                |
 
 ## Assistant IA « Le Compagnon des Lettres » (phase 5)
 

@@ -15,7 +15,7 @@ import { ForVisitors } from "@/components/layout/by-viewer";
 export const metadata: Metadata = {
   title: "Événements",
   description:
-    "L’agenda du club : rendez-vous lecture, tournois de Scrabble, débats d’idées, Génies du soir et Agora Ciné, à Dakar.",
+    "L’agenda du club : rendez-vous lecture, tournois de Scrabble et d’échecs, débats d’idées, Génies du soir (quiz et éloquence) et Agora Ciné, à Dakar.",
   alternates: { canonical: "/events" },
 };
 

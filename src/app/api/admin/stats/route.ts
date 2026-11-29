@@ -104,10 +104,11 @@ export async function GET(request: Request) {
       ];
     } else if (query.jeu === "scrabble") {
       const scrabble = await getScrabbleStats(period, now);
-      headers = ["Date", "Tournoi", "Interclubs", "Participants", "Manches", "Score moyen"];
+      headers = ["Date", "Tournoi", "Jeu", "Interclubs", "Participants", "Manches", "Score moyen"];
       rows = scrabble.rows.map((r) => [
         day(r.startsAt),
         r.name,
+        r.game === "ECHECS" ? "Échecs" : "Scrabble",
         r.interclub,
         r.participants,
         r.rounds,
@@ -191,7 +192,7 @@ export async function GET(request: Request) {
           ["Personnes en attente", stats.waitlists.waited],
           ["Renouvellements", stats.renewals],
           ["Livres terminés", stats.booksFinished],
-          ["Tournois de Scrabble", stats.tournaments],
+          ["Tournois de l’esprit (Scrabble et échecs)", stats.tournaments],
           ["Participants aux tournois", stats.scrabbleParticipants],
           ["Manches jouées", stats.rounds],
           ...stats.genres.map((g): CsvCell[] => [`Livres terminés · ${g.label}`, g.count]),

@@ -56,6 +56,7 @@ async function tournament(
       name: `Tournoi test ${uniq()}`,
       description: null,
       rules: null,
+      game: "SCRABBLE",
       format: opts.teams ? "TEAMS" : "INDIVIDUAL",
       gameMode: opts.classic ? "CLASSIC" : "DUPLICATE",
       rankingRule: opts.classic ? "WINS_SCORE_SPREAD" : "CUMULATIVE_SCORE",
@@ -461,7 +462,7 @@ describe.skipIf(!reachable)("Scrabble (base réelle, transaction annulée)", () 
         club: "Club de Thiès",
         isExternal: true,
       });
-      expect((await readPalmares(tx)).find((e) => e.slug === t.slug)?.winners[0].name).toMatch(
+      expect((await readPalmares("SCRABBLE", tx)).find((e) => e.slug === t.slug)?.winners[0].name).toMatch(
         /^Awa /,
       );
       expect(await readMemberTournamentHistory(a.id, tx)).toEqual([
@@ -473,7 +474,7 @@ describe.skipIf(!reachable)("Scrabble (base réelle, transaction annulée)", () 
         }),
       ]);
       const monthly = await svc.getMonthlyScrabbleRanking(
-        { now: new Date(), viewerId: hidden.id },
+        { now: new Date(), viewerId: hidden.id, game: "SCRABBLE" },
         tx,
       );
       expect(monthly.top.find((row) => row.userId === a.id)).toMatchObject({
@@ -494,6 +495,7 @@ describe.skipIf(!reachable)("Scrabble (base réelle, transaction annulée)", () 
       const actor = await staff(tx);
       const category = `Meilleur score ${uniq()}`;
       const base = {
+        game: "SCRABBLE" as const,
         category,
         value: "480 points",
         userId: null,

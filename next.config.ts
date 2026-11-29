@@ -44,6 +44,15 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Anciennes adresses du Scrabble (avant les Tournois de l'esprit, Scrabble et échecs) : liens
+  // déjà partagés, notifications envoyées. Redirection permanente vers les nouvelles adresses.
+  async redirects() {
+    return [
+      { source: "/scrabble", destination: "/tournois?jeu=scrabble", permanent: true },
+      { source: "/scrabble/:slug", destination: "/tournois/:slug", permanent: true },
+      { source: "/member/scrabble", destination: "/member/tournois", permanent: true },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

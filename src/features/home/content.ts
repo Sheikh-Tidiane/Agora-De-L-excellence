@@ -25,7 +25,7 @@ export const dimensions = [
 /** Les objectifs du club. */
 export const objectives = [
   "Créer un lieu de rencontres, d’échanges, de culture, de réflexion et de convivialité.",
-  "Inculquer aux jeunes le goût de la lecture et l’amour du savoir, à travers la lecture et les jeux de l’esprit tels que le Scrabble.",
+  "Inculquer aux jeunes le goût de la lecture et l’amour du savoir, à travers la lecture et les jeux de l’esprit tels que le Scrabble, les échecs, l’éloquence ou les quiz.",
   "Cultiver l’excellence.",
 ] as const;
 

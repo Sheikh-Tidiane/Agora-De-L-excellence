@@ -29,6 +29,8 @@ import {
   type RecordInput,
   type SaveScoresInput,
   type TournamentInput,
+  chessResultSchema,
+  type ChessResultInput,
 } from "@/features/scrabble/schemas";
 import * as scrabble from "@/features/scrabble/service";
 import { searchMembersForTournament } from "@/features/scrabble/admin-read";
@@ -266,6 +268,13 @@ export async function saveScoresAction(
 ): Promise<ActionResult<{ saved: number; removed: number }>> {
   return guarded("scrabble.scores", "scores.enter", saveScoresSchema, input, (data, actorId) =>
     scrabble.saveScores(data, actorId),
+  );
+}
+
+/** Résultat d'une partie d'échecs (même permission que la saisie des scores). */
+export async function saveChessResultAction(input: ChessResultInput): Promise<ActionResult> {
+  return guarded("scrabble.chess", "scores.enter", chessResultSchema, input, (data, actorId) =>
+    scrabble.saveChessResult(data, actorId),
   );
 }
 

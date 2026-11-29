@@ -15,7 +15,7 @@ import { ForVisitors } from "@/components/layout/by-viewer";
 export const metadata: Metadata = {
   title: "Activités",
   description:
-    "Les cinq activités du club : Rendez-vous lecture, Tournois de Scrabble, Débats d’idées, Génies du soir et Agora Ciné.",
+    "Les cinq activités du club : Rendez-vous lecture, Tournois de l’esprit (Scrabble et échecs), Débats d’idées, Génies du soir (quiz, éloquence, mémorisation) et Agora Ciné.",
   alternates: { canonical: "/activities" },
 };
 
@@ -158,9 +158,9 @@ function ActivitySection({
             </aside>
           ) : null}
           <NextDates events={events} dark={dark} />
-          {activity.slug === "tournois-de-scrabble" ? (
+          {activity.slug === "tournois-de-l-esprit" ? (
             <Link
-              href="/scrabble"
+              href="/tournois"
               className={cn(
                 "mt-6 inline-flex min-h-11 items-center gap-1 font-semibold underline-offset-4 hover:underline",
                 dark ? "text-terracotta-clair" : "text-terracotta-fonce",

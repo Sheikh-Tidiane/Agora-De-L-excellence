@@ -10,10 +10,11 @@ import {
   type EntryGroup,
   type EntryRow,
 } from "@/features/scrabble/components/score-entry";
+import { ChessEntry } from "@/features/scrabble/components/chess-entry";
 import { getAdminTournament } from "@/features/scrabble/queries";
 import { requirePageAccess } from "@/lib/permissions";
 
-export const metadata: Metadata = { title: "Saisie des scores" };
+export const metadata: Metadata = { title: "Saisie de la manche" };
 
 async function Scores({
   params,
@@ -42,12 +43,21 @@ async function Scores({
   };
 
   const classic = t.gameMode === "CLASSIC";
+  const chess = t.game === "ECHECS";
+  const matchLabel = (tableNumber: number | null, index: number) =>
+    tableNumber ? `Table ${tableNumber}` : `Partie ${index + 1}`;
   const groups: EntryGroup[] = classic
-    ? round.matches.map((match, index) => ({
-        key: match.id,
-        label: match.tableNumber ? `Table ${match.tableNumber}` : `Partie ${index + 1}`,
-        rows: [row(match.participantAId), row(match.participantBId)],
-      }))
+    ? round.matches.flatMap((match, index) =>
+        match.participantBId
+          ? [
+              {
+                key: match.id,
+                label: matchLabel(match.tableNumber, index),
+                rows: [row(match.participantAId), row(match.participantBId)],
+              },
+            ]
+          : [],
+      )
     : [
         {
           key: "all",
@@ -71,9 +81,32 @@ async function Scores({
         }
       >
         {t.name} · {roundStatusLabels[round.status]}
-        {progress ? ` · ${progress.entered}/${progress.expected} scores saisis` : ""}
+        {progress
+          ? ` · ${progress.entered}/${progress.expected} ${chess ? "résultats" : "scores"} saisis`
+          : ""}
       </AdminPageHeader>
-      {groups.length === 0 || groups.every((group) => group.rows.length === 0) ? (
+      {chess ? (
+        round.matches.length === 0 ? (
+          <EmptyState title="Aucune partie appariée">
+            Appariez les joueurs depuis la feuille du tournoi avant de saisir les résultats.
+          </EmptyState>
+        ) : (
+          <div className="max-w-[36rem]">
+            <ChessEntry
+              locked={t.resultsValidatedAt !== null}
+              matches={round.matches.map((match, index) => ({
+                id: match.id,
+                label: matchLabel(match.tableNumber, index),
+                white: players.get(match.participantAId)?.name ?? "Joueur",
+                black: match.participantBId
+                  ? (players.get(match.participantBId)?.name ?? "Joueur")
+                  : null,
+                result: match.chessResult,
+              }))}
+            />
+          </div>
+        )
+      ) : groups.length === 0 || groups.every((group) => group.rows.length === 0) ? (
         <EmptyState title={classic ? "Aucune partie appariée" : "Aucun joueur"}>
           {classic
             ? "Appariez les joueurs depuis la feuille du tournoi avant de saisir les scores."

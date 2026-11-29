@@ -12,6 +12,7 @@
 - **Nom** : L’Agora de l’Excellence (forme courte : L’Agora)
 - **Slogan** : « Le savoir comme flamme, l’excellence comme ambition »
 - **Ville** : Dakar, Sénégal
+- **Formule de présentation** (décision du porteur du projet, 29/11/2026) : « Le club de la lecture et des jeux de l’esprit, à Dakar ». Elle remplace « club de lecture et de Scrabble » : le but du club est de cultiver l’excellence par la lecture et les jeux de l’esprit (Scrabble, échecs, éloquence, quiz). Les textes gardent les mots lecture, Scrabble, échecs, éloquence et Dakar.
 
 ## 2. Comité de pilotage
 
@@ -25,7 +26,7 @@ Rôles individuels, photos et biographies : **non fournis**. Sur la page À prop
 ## 3. Objectifs
 
 Créer un lieu de rencontres, d’échanges, de culture, de réflexion et de convivialité.
-Inculquer aux jeunes le goût de la lecture et l’amour du savoir, à travers la lecture et les jeux de l’esprit tels que le Scrabble.
+Inculquer aux jeunes le goût de la lecture et l’amour du savoir, à travers la lecture et les jeux de l’esprit tels que le Scrabble, les échecs, l’éloquence ou les quiz.
 Cultiver l’excellence.
 
 ## 4. Les trois dimensions du club
@@ -44,9 +45,11 @@ Elles remplacent la liste d'activités du cahier des charges (page Activités, f
 
 Des rencontres autour d’un livre, d’une nouvelle, d’un poème ou d’un discours. Chaque participant partage son interprétation et son appréciation, pour un enrichissement mutuel.
 
-### B. Les Tournois de Scrabble
+### B. Les Tournois de l’esprit (Scrabble et échecs)
 
-D’abord des séances d’initiation pour celles et ceux qui aiment le Scrabble sans avoir jamais eu l’occasion d’y jouer. Ensuite, des compétitions individuelles ou par équipes, avec un **classement mensuel** et des **records à battre** pour donner envie de se surpasser. Les gagnants sont récompensés.
+Anciennement « Les Tournois de Scrabble » (renommés le 29/11/2026 : l’activité couvre désormais le Scrabble et les échecs).
+
+D’abord des séances d’initiation pour les débutants, au Scrabble comme aux échecs. Ensuite, des compétitions individuelles ou par équipes, au Scrabble et aux échecs, avec un **classement mensuel**, des **records à battre** et des **récompenses** pour les gagnants. Classements, palmarès et records sont tenus séparément pour chaque jeu.
 
 ### C. Les Débats d’idées
 

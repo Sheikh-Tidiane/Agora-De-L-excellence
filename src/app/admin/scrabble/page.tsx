@@ -6,7 +6,7 @@ import { TournamentsTable } from "@/features/scrabble/components/tournaments-tab
 import { getAdminTournaments } from "@/features/scrabble/queries";
 import { requirePageAccess } from "@/lib/permissions";
 
-export const metadata: Metadata = { title: "Tournois de Scrabble" };
+export const metadata: Metadata = { title: "Tournois de l’esprit" };
 
 async function Tournaments() {
   await requirePageAccess("tournaments.manage", "/admin/scrabble");
@@ -14,7 +14,7 @@ async function Tournaments() {
   return (
     <>
       <AdminPageHeader
-        title="Tournois de Scrabble"
+        title="Tournois de l’esprit"
         actions={
           <Link href="/admin/scrabble/records" className="lien inline-flex min-h-11 items-center">
             Records du club
@@ -22,7 +22,7 @@ async function Tournaments() {
         }
       >
         Joueurs, manches et scores des compétitions sur place. Les résultats ne paraissent qu’après
-        validation puis publication par le responsable Scrabble.
+        validation puis publication par le responsable des tournois.
       </AdminPageHeader>
       <TournamentsTable rows={rows} />
     </>

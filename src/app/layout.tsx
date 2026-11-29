@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   // Base des adresses absolues (canoniques, Open Graph) : l'adresse publique du site.
   metadataBase: new URL(env.APP_URL),
   title: {
-    default: `${site.name} — ${site.baseline} à ${site.city}`,
+    default: `${site.name} — ${site.tagline}`,
     template: `%s · ${site.name}`,
   },
   description: site.description,
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: site.name,
     locale: site.locale,
-    title: `${site.name} — ${site.baseline} à ${site.city}`,
+    title: `${site.name} — ${site.tagline}`,
     description: site.description,
   },
   twitter: { card: "summary_large_image" },

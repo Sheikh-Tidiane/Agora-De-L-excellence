@@ -95,7 +95,9 @@ test("tournoi saisi, validé, publié : palmarès, classement et notification", 
     await admin.getByRole("textbox", { name: /^E2E Awa Ext/ }).fill("430");
     await admin.getByRole("textbox", { name: /^E2E Ibou Ext/ }).fill("388");
     await admin.getByRole("button", { name: "Enregistrer 3 scores" }).click();
-    await expect(admin.getByText("3 scores enregistrés.")).toBeVisible();
+    // La grille se recharge avec les scores enregistrés (le bandeau peut disparaître avec elle).
+    await expect(admin.getByRole("button", { name: "Rien à enregistrer" })).toBeVisible();
+    await expect(admin.getByRole("textbox", { name: `${firstName} Essai` })).toHaveValue("512");
     await admin.getByRole("link", { name: "Retour au tournoi" }).click();
 
     // Rien n'est public avant la publication.
@@ -108,8 +110,8 @@ test("tournoi saisi, validé, publié : palmarès, classement et notification", 
 
     // Site public : palmarès et classement final.
     const shownName = `${firstName} E.`;
-    await page.goto("/scrabble");
-    const palmares = page.getByRole("region", { name: "Palmarès" });
+    await page.goto("/tournois");
+    const palmares = page.getByRole("region", { name: "Palmarès Scrabble" });
     await expect(palmares.getByText(shownName)).toBeVisible();
     await palmares.getByRole("link", { name }).click();
     await expect(page.getByRole("heading", { name: "Classement final" })).toBeVisible();
@@ -120,7 +122,7 @@ test("tournoi saisi, validé, publié : palmarès, classement et notification", 
     await page.goto("/member/notifications");
     await expect(page.getByText(`Résultats publiés : ${name}`)).toBeVisible();
     await expect(page.getByText("Vous terminez à la 1re place sur 3.")).toBeVisible();
-    await page.goto("/member/scrabble");
+    await page.goto("/member/tournois");
     await expect(page.getByRole("link", { name })).toBeVisible();
     await expect(page.getByText("1er", { exact: true })).toBeVisible();
   } finally {

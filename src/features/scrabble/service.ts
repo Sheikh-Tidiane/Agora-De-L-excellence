@@ -1,7 +1,9 @@
 /**
- * Scrabble : point d'entrée des services (logique métier testable sans React).
+ * Tournois de l'esprit (Scrabble et échecs) : point d'entrée des services (logique métier
+ * testable sans React). Le dossier garde son nom historique `scrabble`.
  * Règles : docs/REGLES-METIER.md, « Scrabble » ; choix : docs/DECISIONS.md, section 13.
- * - `ranking.ts` : calcul pur du classement d'un tournoi ;
+ * - `ranking.ts` : calcul pur du classement d'un tournoi de Scrabble ;
+ * - `chess-ranking.ts` : calcul pur du classement d'un tournoi d'échecs (Buchholz) ;
  * - `tournament-service.ts` : tournois et cycle de vie ;
  * - `roster-service.ts` : joueurs (membres ou extérieurs) et équipes ;
  * - `play-service.ts` : manches, appariements, saisie et correction des scores ;
@@ -30,6 +32,7 @@ export {
   createRound,
   deleteMatch,
   deleteRound,
+  saveChessResult,
   saveScores,
   setRoundStatus,
   type ScoreEntry,

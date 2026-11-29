@@ -66,7 +66,7 @@ export const adminNav: AdminNavGroup[] = [
     ],
   },
   {
-    title: "Scrabble",
+    title: "Tournois de l’esprit",
     items: [
       { label: "Tournois", href: "/admin/scrabble", permission: "tournaments.manage", key: "r" },
       {

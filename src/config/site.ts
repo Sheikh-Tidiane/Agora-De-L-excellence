@@ -5,12 +5,15 @@
 export const site = {
   name: "L’Agora de l’Excellence",
   shortName: "L’Agora",
-  baseline: "Club de lecture et de Scrabble",
+  /** Formule de présentation, sans la ville (titres : « … à Dakar »). */
+  baseline: "Le club de la lecture et des jeux de l’esprit",
+  /** Formule complète, avec la ville : pied de page, en-têtes, e-mails. */
+  tagline: "Le club de la lecture et des jeux de l’esprit, à Dakar",
   slogan: "Le savoir comme flamme, l’excellence comme ambition",
   city: "Dakar",
   since: 2026,
   description:
-    "Club de lecture et de Scrabble à Dakar : rendez-vous lecture, tournois de Scrabble, débats d’idées, quiz et projections. Le savoir comme flamme, l’excellence comme ambition.",
+    "Le club de la lecture et des jeux de l’esprit, à Dakar : rendez-vous lecture, tournois de Scrabble et d’échecs, éloquence, débats d’idées, quiz et ciné.",
   locale: "fr_SN",
   themeColor: "#1F2A55",
   backgroundColor: "#F7F4ED",

@@ -94,6 +94,8 @@ export const eventSchema = z
     capacity: optionalInt(1, 5000, "Un nombre de places entre 1 et 5 000, ou rien."),
     isPublic: z.boolean(),
     cancellationDeadlineHours: optionalInt(0, 720, "Entre 0 et 720 heures, ou rien."),
+    /** Initiation ou tournoi : jeu précisé sur la fiche ; vide = les deux, ou non précisé. */
+    game: z.enum(["", "SCRABBLE", "ECHECS"], { error: "Jeu inconnu." }).optional(),
   })
   .refine((value) => value.activities.includes(value.type), {
     path: ["type"],
@@ -109,10 +111,18 @@ export const eventSchema = z
   })
   // En dernier : une transformation arrête les vérifications qui la suivent quand une précédente
   // échoue ; placée ici, toutes les erreurs remontent en une seule fois.
-  .transform((value) => ({
-    ...value,
-    activities: normalizeActivities(value.type, value.activities),
-  }));
+  .transform((value) => {
+    const activities = normalizeActivities(value.type, value.activities);
+    // Le jeu n'a de sens que pour une initiation ou un tournoi (contrainte « Event_game_activity »).
+    const withGame = activities.some(
+      (code) => code === "INITIATION_SCRABBLE" || code === "TOURNOI_SCRABBLE",
+    );
+    return {
+      ...value,
+      activities,
+      game: withGame && value.game ? value.game : null,
+    };
+  });
 export type EventInput = z.input<typeof eventSchema>;
 export type EventData = z.output<typeof eventSchema>;
 

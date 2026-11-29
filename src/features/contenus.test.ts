@@ -29,6 +29,15 @@ import { formatFcfa } from "@/lib/money";
 
 /** Contenus officiels du club (docs/CONTENUS-CLUB.md) : ce que le code doit en refléter. */
 describe("identité et activités", () => {
+  it("se présente comme le club de la lecture et des jeux de l'esprit, à Dakar", () => {
+    expect(site.tagline).toBe("Le club de la lecture et des jeux de l’esprit, à Dakar");
+    // Référencement : les mots clés restent dans la description.
+    for (const word of ["lecture", "Scrabble", "échecs", "éloquence", "Dakar"]) {
+      expect(site.description).toContain(word);
+    }
+    expect(site.description).not.toMatch(/club de lecture et de Scrabble/i);
+  });
+
   it("porte le slogan officiel", () => {
     expect(site.slogan).toBe("Le savoir comme flamme, l’excellence comme ambition");
     expect(defaultClubSettings.slogan).toBe(site.slogan);
@@ -42,7 +51,7 @@ describe("identité et activités", () => {
   it("présente les cinq activités, dans l'ordre du document", () => {
     expect(activities.map((a) => a.name)).toEqual([
       "Les Rendez-vous lecture",
-      "Les Tournois de Scrabble",
+      "Les Tournois de l’esprit",
       "Les Débats d’idées",
       "Les Génies du soir",
       "L’Agora Ciné",
@@ -56,7 +65,7 @@ describe("identité et activités", () => {
       if (type === "LANCEMENT_AUTRE") expect(activityOfType(type)).toBeUndefined();
       else expect(activityOfType(type)).toBeDefined();
     }
-    expect(activityOfType("INITIATION_SCRABBLE")?.slug).toBe("tournois-de-scrabble");
+    expect(activityOfType("INITIATION_SCRABBLE")?.slug).toBe("tournois-de-l-esprit");
     expect(activityBySlug("agora-cine")?.rhythm).toBe("Tous les trois mois");
     expect(activityBySlug("inconnue")).toBeUndefined();
   });
@@ -93,7 +102,7 @@ describe("identité et activités", () => {
       type: "DEBAT_IDEES" as const,
       activities: ["DEBAT_IDEES", "INITIATION_SCRABBLE"] as const,
     };
-    expect(eventHasActivity(debatScrabble, bySlug("tournois-de-scrabble"))).toBe(true);
+    expect(eventHasActivity(debatScrabble, bySlug("tournois-de-l-esprit"))).toBe(true);
     // Le lancement (« Vie du club ») n'est sous aucune activité par sa principale, mais l'est par les autres.
     expect(
       eventHasActivity(

@@ -104,8 +104,16 @@ const badges: {
   {
     code: "maitre_des_lettres",
     name: "Maître des lettres",
-    description: "Victoire dans un tournoi.",
-    criterion: "TOURNAMENTS_WON",
+    description: "Victoire dans un tournoi de Scrabble.",
+    criterion: "SCRABBLE_TOURNAMENTS_WON",
+    threshold: 1,
+  },
+  {
+    // Même badge, pour les échecs (aussi créé par la migration 20261203100100_jeu_des_tournois).
+    code: "maitre_de_l_echiquier",
+    name: "Maître de l’échiquier",
+    description: "Victoire dans un tournoi d’échecs.",
+    criterion: "ECHECS_TOURNAMENTS_WON",
     threshold: 1,
   },
   {

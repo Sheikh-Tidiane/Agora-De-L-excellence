@@ -8,7 +8,7 @@ for (const path of [
   "/library/livre-qui-n-existe-pas",
   "/news/article-qui-n-existe-pas",
   "/events/rencontre-qui-n-existe-pas",
-  "/scrabble/tournoi-qui-n-existe-pas",
+  "/tournois/tournoi-qui-n-existe-pas",
 ]) {
   test(`${path} : HTTP 404 et page « introuvable »`, async ({ page }) => {
     const response = await page.goto(path);
@@ -34,3 +34,13 @@ for (const path of ["/events/registration", "/events/avis"]) {
     await expect(page.getByRole("heading", { name: "Ce lien n’est plus valable." })).toBeVisible();
   });
 }
+
+// Anciennes adresses du Scrabble : redirection permanente vers les Tournois de l'esprit.
+test("/scrabble redirige vers /tournois (Scrabble)", async ({ request }) => {
+  const list = await request.get("/scrabble", { maxRedirects: 0 });
+  expect(list.status()).toBe(308);
+  expect(list.headers().location).toBe("/tournois?jeu=scrabble");
+  const sheet = await request.get("/scrabble/un-tournoi", { maxRedirects: 0 });
+  expect(sheet.status()).toBe(308);
+  expect(sheet.headers().location).toBe("/tournois/un-tournoi");
+});

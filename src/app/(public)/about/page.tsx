@@ -43,7 +43,8 @@ export default async function AboutPage() {
         arc="a"
         title="Un lieu de rencontres, d’échanges et de culture."
       >
-        {club.name} est un club de lecture et de Scrabble, à {site.city}.
+        {club.name} est le club de la lecture et des jeux de l’esprit, à {site.city} : on y lit, on
+        y joue au Scrabble et aux échecs, on y débat et on y cultive l’éloquence.
         {club.slogan ? ` « ${club.slogan} ».` : ""}
       </PageIntro>
 

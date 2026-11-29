@@ -58,7 +58,7 @@ export function ResultsPanel({
             {validatedAt
               ? `Faite le ${formatDateTime(validatedAt)}${validatedBy ? ` par ${validatedBy}` : ""}.`
               : missingScores > 0
-                ? `${missingScores} score${missingScores > 1 ? "s" : ""} manquant${missingScores > 1 ? "s" : ""}.`
+                ? `${missingScores} saisie${missingScores > 1 ? "s" : ""} manquante${missingScores > 1 ? "s" : ""} (score ou résultat).`
                 : "Les rangs seront figés et les points de victoire attribués."}
           </p>
         </li>

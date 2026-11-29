@@ -241,6 +241,7 @@ export async function getScrabbleStats(period: StatsPeriod, now: Date) {
     select: {
       id: true,
       name: true,
+      game: true,
       startsAt: true,
       isInterclub: true,
       participants: { where: { withdrawnAt: null }, select: { id: true } },
@@ -248,6 +249,8 @@ export async function getScrabbleStats(period: StatsPeriod, now: Date) {
         select: {
           status: true,
           scores: { where: { isForfeit: false }, select: { points: true } },
+          // Échecs : pas de score, un résultat par partie.
+          matches: { where: { chessResult: { not: null } }, select: { id: true } },
         },
       },
     },
@@ -257,10 +260,12 @@ export async function getScrabbleStats(period: StatsPeriod, now: Date) {
     return {
       id: t.id,
       name: t.name,
+      game: t.game,
       startsAt: t.startsAt,
       interclub: t.isInterclub,
       participants: t.participants.length,
-      rounds: t.rounds.filter((r) => r.scores.length > 0).length,
+      rounds: t.rounds.filter((r) => r.scores.length > 0 || r.matches.length > 0).length,
+      // Score moyen : Scrabble seulement (les échecs n'ont pas de score).
       averageScore: scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null,
     };
   });

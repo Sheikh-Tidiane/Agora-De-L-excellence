@@ -342,6 +342,26 @@ Fait le 15/11/2026. Code : `src/features/scrabble/` (calcul pur `ranking.ts` et 
 - Tournoi « tournoi-de-scrabble-mars » (`prisma/seed-scrabble.ts`) : six **participants extérieurs** fictifs (le seed ne crée aucun compte de membre : ni points ni classement mensuel de démonstration), trois manches de duplicate, un forfait, une égalité à la 4e place, résultats validés et publiés, un record « Meilleur score sur une partie ». **La date du tournoi est conservée (6 mars 2027)** : les résultats d'un tournoi à venir s'affichent, ce que seul le bandeau de démonstration justifie.
 - `clearDemoData` supprime d'abord les parties des tournois de démonstration : sans cela la cascade échouait (`Match` retient ses joueurs en `Restrict`). Défaut trouvé par le test d'intégration.
 
+### 13 bis. Tournois de l'esprit : Scrabble et échecs (29/11/2026)
+
+- **Un jeu par tournoi** (`Tournament.game`, enum `Game` : `SCRABBLE`, `ECHECS`), et par record
+  (`ScrabbleRecord.game`). Les noms historiques (dossier `src/features/scrabble`, modèle
+  `ScrabbleRecord`, codes d'événements `*_SCRABBLE`, rôle `scrabble`, URL `/admin/scrabble`) sont
+  gardés : les renommer n'apportait rien aux membres et risquait les données. Seuls les libellés
+  et les adresses publiques changent (`/tournois`, redirections permanentes depuis `/scrabble`).
+- **Résultat d'une partie d'échecs sur la partie** (`Match.chessResult`), sans ligne `Score` :
+  une seule valeur décrit la partie (pas d'incohérence possible entre deux scores), et
+  `Score.points` reste un score de Scrabble. Exemption = partie sans joueur B, résultat `BYE`
+  (contrainte `Match_bye_shape`).
+- **Classement des échecs** calculé à part (`chess-ranking.ts`), en demi-points entiers. Buchholz
+  simplifié (exemption et forfait n'apportent rien) : à confirmer par le comité.
+- **Pas d'échecs par équipes** : contrainte `Tournament_chess_shape`.
+- **Deux migrations** : PostgreSQL refuse d'utiliser une valeur d'énumération ajoutée dans la même
+  transaction (`20261203100000_jeux_enums`, puis `20261203100100_jeu_des_tournois`).
+- **Badges** : « Maître des lettres » passe au critère `SCRABBLE_TOURNAMENTS_WON` ; nouveau
+  « Maître de l’échiquier » (`ECHECS_TOURNAMENTS_WON`), créé par la migration (le déploiement ne
+  sème que les rôles) et par le seed.
+
 ## 14. Phase 5 — Assistant IA « Le Compagnon des Lettres » (couche serveur)
 
 Fait le 15/11/2026. Code : `src/lib/llm/` (interface `LLMProvider`, fournisseur principal), `src/features/assistant/` (`modes.ts`, `schemas.ts`, `prompt.ts`, `quota.ts`, `service.ts`, `queries.ts`), `src/app/api/assistant/route.ts`. **Aucune modification du schéma Prisma, aucune migration.** Aucun appel réel au modèle n'a été fait (aucune clé configurée).

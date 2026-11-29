@@ -15,7 +15,7 @@ que les rubriques de son rôle ; un même compte peut cumuler plusieurs rôles. 
   | ------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
   | Responsable communication | Articles, quiz des Génies du soir                                                                                         |
   | Responsable bibliothèque  | Livres, catégories et auteurs, livre du mois, lectures à valider et critiques à modérer                                   |
-  | Responsable Scrabble      | Tournois, joueurs, manches, saisie des scores, validation et publication des résultats, records                           |
+  | Responsable des tournois  | Tournois, joueurs, manches, saisie des scores, validation et publication des résultats, records                           |
   | Administrateur            | Tout le reste : adhésions, membres, encaissements, événements, présences, points et badges, contenus, paramètres, journal |
   | Super administrateur      | Tout, plus les rôles de l'équipe                                                                                          |
 
@@ -81,23 +81,28 @@ que les rubriques de son rôle ; un même compte peut cumuler plusieurs rôles. 
   par une **ligne inverse motivée** (jamais en modifiant une ligne existante).
 - **Badge manuel** : à attribuer depuis la même rubrique. Les autres badges sont automatiques.
 
-## 7. Scrabble
+## 7. Tournois de l'esprit (Scrabble et échecs)
 
-1. **Tournois** → **Nouveau tournoi** : format (individuel ou équipes), mode (duplicate ou
-   classique), règle de classement, prise en compte dans le classement mensuel, récompense
-   (facultative, rien n'est affiché si elle est vide).
+1. **Tournois** → **Nouveau tournoi** : d'abord le **jeu** (Scrabble ou Échecs). Au Scrabble :
+   format (individuel ou équipes), mode (duplicate ou classique), règle de classement. Aux échecs,
+   la formule est imposée (individuel, parties à deux, classement aux points puis Buchholz).
+   Ensuite : prise en compte dans le classement mensuel, récompense (facultative, rien n'est
+   affiché si elle est vide).
 2. Sur la feuille du tournoi : **Inscrire un joueur** (membre du club ou participant extérieur),
    créer les équipes, puis **Lancer le tournoi**.
 3. **Nouvelle manche**, puis **Scores** : la saisie se fait sur téléphone (clavier numérique,
    case « Forfait »). En classique, apparier d'abord les joueurs de la manche.
+   Aux échecs : apparier chaque partie (**Blancs** / **Noirs** ; « Exempt » pour le joueur sans
+   adversaire, une fois par manche), puis **Résultats** : un bouton par partie (1 – 0, ½ – ½,
+   0 – 1, forfaits), enregistré aussitôt ; toucher le résultat choisi l'efface.
 4. Le classement provisoire se met à jour à chaque score ; rien n'est public.
 5. **Marquer comme terminé**, puis **Valider les résultats** (rangs figés, points de victoire
    attribués), puis **Publier les résultats** (classement public, palmarès, notification et
    e-mail aux joueurs membres).
 6. Une erreur après validation : **Dévalider pour corriger** (motif obligatoire : les points sont
    repris et la publication retirée), corriger, puis valider et publier à nouveau.
-7. **Records du club** : à remplir quand le comité les aura définis ; la rubrique publique reste
-   invisible tant qu'elle est vide.
+7. **Records du club** : un onglet par jeu ; à remplir quand le comité les aura définis. La
+   rubrique publique reste invisible tant qu'elle est vide.
 
 ## 8. Quiz (Génies du soir)
 

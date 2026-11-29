@@ -146,6 +146,8 @@ export const AUTOMATIC_CRITERIA = [
   "DEBATES_ATTENDED",
   "TOURNAMENTS_PLAYED",
   "TOURNAMENTS_WON",
+  "SCRABBLE_TOURNAMENTS_WON",
+  "ECHECS_TOURNAMENTS_WON",
   "TOTAL_POINTS",
   "QUIZZES_COMPLETED",
 ] as const satisfies readonly BadgeCriterion[];
@@ -280,7 +282,7 @@ export function transactionLabel(line: {
         EVENT_ATTENDANCE: "Présence à une rencontre",
         READING: "Livre terminé",
         REVIEW: "Critique publiée",
-        TOURNAMENT: "Tournoi de Scrabble",
+        TOURNAMENT: "Tournoi de l’esprit",
         QUIZ: "Quiz terminé",
       };
       return `${line.ruleLabel ?? fallback[line.sourceType] ?? "Points"}${title}`;

@@ -28,6 +28,7 @@ const values = (data: EventData) => ({
   capacity: data.capacity,
   isPublic: data.isPublic,
   cancellationDeadlineHours: data.cancellationDeadlineHours,
+  game: data.game,
 });
 
 /** Crée un événement, toujours en brouillon : la publication est un geste séparé. */
@@ -50,7 +51,7 @@ export async function updateEvent(id: string, data: EventData): Promise<void> {
   // Scrabble : l'activité qui justifie ce lien ne peut pas être retirée tant qu'il existe.
   const [quizzes, tournament] = await Promise.all([
     prisma.quiz.count({ where: { eventId: id, archivedAt: null } }),
-    prisma.tournament.findUnique({ where: { eventId: id }, select: { id: true } }),
+    prisma.tournament.findUnique({ where: { eventId: id }, select: { id: true, game: true } }),
   ]);
   if (quizzes > 0 && !data.activities.includes("GENIES_DU_SOIR")) {
     throw new AppError("VALIDATION", undefined, {
@@ -63,9 +64,14 @@ export async function updateEvent(id: string, data: EventData): Promise<void> {
   if (tournament && !data.activities.some((code) => SCRABBLE_TYPES.includes(code))) {
     throw new AppError("VALIDATION", undefined, {
       fieldErrors: {
-        activities: "Un tournoi est lié à cette rencontre : gardez une activité Scrabble.",
+        activities:
+          "Un tournoi est lié à cette rencontre : gardez une initiation ou un tournoi de l’esprit.",
       },
     });
+  }
+  // Un tournoi lié fixe le jeu de la rencontre.
+  if (tournament && data.game !== tournament.game) {
+    data = { ...data, game: tournament.game };
   }
   // Sous le verrou de l'événement : une capacité augmentée (ou supprimée) donne aussitôt les
   // nouvelles places aux personnes en attente.

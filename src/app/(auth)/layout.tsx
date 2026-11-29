@@ -88,9 +88,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         className="sur-indigo relative hidden overflow-hidden bg-indigo text-ivoire lg:block"
       >
         <div className="relative z-10 max-w-[34rem] px-16 pt-[18vh] xl:px-20">
-          <p className="surtitre">
-            {site.baseline} · {site.city}
-          </p>
+          <p className="surtitre">{site.tagline}</p>
           <p className="titre-1 mt-5">
             Une place vous attend <span className="text-terracotta-clair">dans les gradins.</span>
           </p>

@@ -6,25 +6,30 @@ import { ArrowLeft } from "lucide-react";
 import { Tag } from "@/components/shared/event-row";
 import {
   formatLabels,
+  gameLabels,
   modeLabels,
   ruleLabels,
   statusLabels,
 } from "@/features/scrabble/components/labels";
+import { tournamentsPublicPath } from "@/features/scrabble/rules";
 import { StandingsTable, type StandingLine } from "@/features/scrabble/components/standings-table";
 import { getPublicTournament } from "@/features/scrabble/queries";
 import { formatFullDate, formatTime } from "@/lib/dates";
 
-type Props = PageProps<"/scrabble/[slug]">;
+type Props = PageProps<"/tournois/[slug]">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const t = await getPublicTournament(slug);
   if (!t) return { title: "Tournoi introuvable", robots: { index: false } };
-  const description =
-    `${formatFullDate(t.startsAt)} · ${formatLabels[t.format]}, ${modeLabels[t.gameMode].toLowerCase()}. ${t.description ?? ""}`
-      .trim()
-      .slice(0, 200);
-  return { title: t.name, description, alternates: { canonical: `/scrabble/${t.slug}` } };
+  const formula =
+    t.game === "ECHECS"
+      ? "Tournoi d’échecs"
+      : `Tournoi de Scrabble, ${formatLabels[t.format].toLowerCase()}, ${modeLabels[t.gameMode].toLowerCase()}`;
+  const description = `${formatFullDate(t.startsAt)} · ${formula}. ${t.description ?? ""}`
+    .trim()
+    .slice(0, 200);
+  return { title: t.name, description, alternates: { canonical: `/tournois/${t.slug}` } };
 }
 
 async function Tournament({ params }: Pick<Props, "params">) {
@@ -32,9 +37,14 @@ async function Tournament({ params }: Pick<Props, "params">) {
   const t = await getPublicTournament(slug);
   if (!t) notFound();
   const classic = t.gameMode === "CLASSIC";
+  const chess = t.game === "ECHECS";
   const practical: [string, string][] = [
+    ["Jeu", gameLabels[t.game]],
     ["Date", `${formatFullDate(t.startsAt)}, ${formatTime(t.startsAt)}`],
-    ["Formule", `${formatLabels[t.format]} · ${modeLabels[t.gameMode]}`],
+    [
+      "Formule",
+      chess ? formatLabels[t.format] : `${formatLabels[t.format]} · ${modeLabels[t.gameMode]}`,
+    ],
     ["Classement", ruleLabels[t.rankingRule]],
     ...(t.location ? ([["Lieu", t.location]] as [string, string][]) : []),
     ...(t.roundCount > 0 ? ([["Manches", String(t.roundCount)]] as [string, string][]) : []),
@@ -53,6 +63,7 @@ async function Tournament({ params }: Pick<Props, "params">) {
       forfeits: row.forfeits,
       totalScore: row.totalScore,
       spread: row.spread,
+      chess: row.chess,
     })) ?? [];
   const teamLines: StandingLine[] =
     t.results?.teams.map((team, index) => ({
@@ -72,11 +83,11 @@ async function Tournament({ params }: Pick<Props, "params">) {
   return (
     <article className="page py-10 lg:py-20">
       <Link
-        href="/scrabble"
+        href={tournamentsPublicPath(t.game)}
         className="-ml-2 inline-flex min-h-11 items-center gap-1.5 px-2 text-[0.9375rem] font-semibold hover:text-terracotta-fonce"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
-        Tous les tournois
+        Tous les tournois · {gameLabels[t.game]}
       </Link>
       <div className="mt-6 lg:grid lg:grid-cols-12 lg:gap-8">
         <header className="lg:col-span-8">
@@ -125,9 +136,18 @@ async function Tournament({ params }: Pick<Props, "params">) {
                   caption="Classement des équipes"
                 />
               ) : null}
-              <StandingsTable lines={lines} classic={classic} caption="Classement des joueurs" />
+              <StandingsTable
+                lines={lines}
+                classic={classic}
+                chess={chess}
+                caption="Classement des joueurs"
+              />
               <p className="petit text-gris">
-                Résultats validés par le responsable Scrabble. Membres du club : prénom et initiale.
+                Résultats validés par le responsable des tournois. Membres du club : prénom et
+                initiale.
+                {chess
+                  ? " Départage : Buchholz (somme des points des adversaires rencontrés), puis nombre de victoires."
+                  : ""}
               </p>
             </div>
           ) : t.players.length > 0 ? (
@@ -146,7 +166,7 @@ async function Tournament({ params }: Pick<Props, "params">) {
             </>
           ) : (
             <p className="mt-4 text-gris">
-              Les inscriptions se font auprès du responsable Scrabble.
+              Les inscriptions se font auprès du responsable des tournois.
             </p>
           )}
         </section>

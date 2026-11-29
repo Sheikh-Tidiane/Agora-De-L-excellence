@@ -12,6 +12,7 @@ import {
   modeLabels,
   statusLabels,
   statusTones,
+  gameLabels,
 } from "@/features/scrabble/components/labels";
 import type { AdminTournamentRow } from "@/features/scrabble/queries";
 import { formatShortDate } from "@/lib/dates";
@@ -34,6 +35,12 @@ const columns: Column<AdminTournamentRow>[] = [
     sort: (row) => row.name,
   },
   {
+    key: "game",
+    header: "Jeu",
+    cell: (row) => gameLabels[row.game],
+    sort: (row) => row.game,
+  },
+  {
     key: "startsAt",
     header: "Date",
     cell: (row) => <span className="tabular-nums">{formatShortDate(row.startsAt)}</span>,
@@ -42,7 +49,10 @@ const columns: Column<AdminTournamentRow>[] = [
   {
     key: "format",
     header: "Formule",
-    cell: (row) => `${formatLabels[row.format]} · ${modeLabels[row.gameMode]}`,
+    cell: (row) =>
+      row.game === "ECHECS"
+        ? formatLabels[row.format]
+        : `${formatLabels[row.format]} · ${modeLabels[row.gameMode]}`,
     sort: (row) => `${row.format}${row.gameMode}`,
     className: "max-xl:hidden",
   },
@@ -84,6 +94,12 @@ export function TournamentsTable({ rows }: { rows: AdminTournamentRow[] }) {
       searchText={(row) => row.name}
       searchPlaceholder="Nom du tournoi…"
       filters={[
+        {
+          key: "game",
+          label: "Jeu",
+          get: (row) => row.game,
+          options: Object.entries(gameLabels).map(([value, label]) => ({ value, label })),
+        },
         {
           key: "status",
           label: "État",

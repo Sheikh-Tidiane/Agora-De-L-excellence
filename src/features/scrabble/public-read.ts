@@ -1,3 +1,6 @@
+import type { ChessStats } from "@/features/scrabble/chess-ranking";
+import type { GameCode } from "@/features/scrabble/rules";
+import type { RankingRuleCode } from "@/features/scrabble/ranking";
 import { prisma, type Db } from "@/lib/prisma";
 import {
   PUBLIC_STATUSES,
@@ -37,6 +40,7 @@ const toPlayer = (p: {
 export type PublicTournamentSummary = {
   slug: string;
   name: string;
+  game: GameCode;
   status: TournamentStatusCode;
   format: "INDIVIDUAL" | "TEAMS";
   gameMode: "DUPLICATE" | "CLASSIC";
@@ -52,14 +56,19 @@ export type PublicTournamentSummary = {
   winningTeams: string[];
 };
 
-export async function readPublicTournaments(db: Db = prisma): Promise<PublicTournamentSummary[]> {
+/** Tournois publics d'un jeu (calendrier). Sans jeu : tous les jeux. */
+export async function readPublicTournaments(
+  game: GameCode | null,
+  db: Db = prisma,
+): Promise<PublicTournamentSummary[]> {
   const rows = await db.tournament.findMany({
-    where: publicWhere,
+    where: { ...publicWhere, ...(game ? { game } : {}) },
     orderBy: { startsAt: "desc" },
     take: 200,
     select: {
       slug: true,
       name: true,
+      game: true,
       status: true,
       format: true,
       gameMode: true,
@@ -102,6 +111,8 @@ export type PublicStandingRow = PublicPlayer & {
   forfeits: number;
   totalScore: number;
   spread: number;
+  /** Échecs : points (×2), Buchholz (×2), exemptions. */
+  chess: ChessStats | null;
 };
 
 export type PublicTeamRow = {
@@ -116,7 +127,8 @@ export type PublicTeamRow = {
 export type PublicTournament = Omit<PublicTournamentSummary, "winners" | "winningTeams"> & {
   description: string | null;
   rules: string | null;
-  rankingRule: "WINS_SCORE_SPREAD" | "CUMULATIVE_SCORE";
+  game: GameCode;
+  rankingRule: RankingRuleCode;
   /** `null` si vide : rien n'est affiché. */
   reward: string | null;
   event: { slug: string; title: string } | null;
@@ -140,6 +152,7 @@ export async function readPublicTournament(
       status: true,
       format: true,
       gameMode: true,
+      game: true,
       rankingRule: true,
       isInterclub: true,
       location: true,
@@ -162,6 +175,7 @@ export async function readPublicTournament(
     slug: t.slug,
     name: t.name,
     status: t.status,
+    game: t.game,
     format: t.format,
     gameMode: t.gameMode,
     rankingRule: t.rankingRule,
@@ -204,6 +218,7 @@ export async function readPublicTournament(
       forfeits: s.forfeits,
       totalScore: s.totalScore,
       spread: s.spread,
+      chess: s.chess ?? null,
     };
   });
   const teamRows = sheet.ranking.teams.map((team) => ({
@@ -227,9 +242,9 @@ export type PalmaresEntry = {
   winningTeams: string[];
 };
 
-/** Palmarès : vainqueurs des tournois aux résultats publiés, le plus récent d'abord. */
-export async function readPalmares(db: Db = prisma): Promise<PalmaresEntry[]> {
-  const rows = (await readPublicTournaments(db)).filter((t) => t.resultsPublishedAt !== null);
+/** Palmarès d'un jeu : vainqueurs des tournois aux résultats publiés, le plus récent d'abord. */
+export async function readPalmares(game: GameCode, db: Db = prisma): Promise<PalmaresEntry[]> {
+  const rows = (await readPublicTournaments(game, db)).filter((t) => t.resultsPublishedAt !== null);
   return rows
     .sort((a, b) => b.startsAt.getTime() - a.startsAt.getTime())
     .map(({ slug, name, startsAt, format, isInterclub, winners, winningTeams }) => ({
@@ -253,10 +268,10 @@ export type PublicRecord = {
   tournament: { slug: string; name: string } | null;
 };
 
-/** Records en cours (non battus). Liste vide : la page n'affiche rien. */
-export async function readCurrentRecords(db: Db = prisma): Promise<PublicRecord[]> {
+/** Records en cours (non battus) d'un jeu. Liste vide : la page n'affiche rien. */
+export async function readCurrentRecords(game: GameCode, db: Db = prisma): Promise<PublicRecord[]> {
   const rows = await db.scrabbleRecord.findMany({
-    where: { supersededAt: null },
+    where: { supersededAt: null, game },
     orderBy: [{ position: "asc" }, { category: "asc" }],
     select: {
       id: true,

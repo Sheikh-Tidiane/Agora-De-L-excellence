@@ -5,8 +5,10 @@
  */
 export const eventTypeLabels = {
   RENDEZ_VOUS_LECTURE: "Rendez-vous lecture",
-  INITIATION_SCRABBLE: "Initiation au Scrabble",
-  TOURNOI_SCRABBLE: "Tournoi de Scrabble",
+  // Codes historiques conservés (données, barème des points) : ils couvrent les deux jeux,
+  // précisés sur la fiche de la rencontre (`Event.game`).
+  INITIATION_SCRABBLE: "Initiation aux jeux de l’esprit",
+  TOURNOI_SCRABBLE: "Tournoi de l’esprit",
   DEBAT_IDEES: "Débat d’idées",
   GENIES_DU_SOIR: "Génies du soir",
   AGORA_CINE: "Agora Ciné",
@@ -52,13 +54,13 @@ export const activities: readonly Activity[] = [
     interest: "READING",
   },
   {
-    slug: "tournois-de-scrabble",
-    letter: "S",
-    name: "Les Tournois de Scrabble",
-    shortName: "Scrabble",
+    slug: "tournois-de-l-esprit",
+    letter: "T",
+    name: "Les Tournois de l’esprit",
+    shortName: "Scrabble et échecs",
     paragraphs: [
-      "D’abord des séances d’initiation, pour celles et ceux qui aiment le Scrabble sans avoir jamais eu l’occasion d’y jouer.",
-      "Ensuite, des compétitions individuelles ou par équipes, avec un classement mensuel et des records à battre pour donner envie de se surpasser. Les gagnants sont récompensés.",
+      "D’abord des séances d’initiation pour les débutants, au Scrabble comme aux échecs.",
+      "Ensuite, des compétitions individuelles ou par équipes, au Scrabble et aux échecs, avec un classement mensuel, des records à battre et des récompenses pour les gagnants.",
     ],
     types: ["INITIATION_SCRABBLE", "TOURNOI_SCRABBLE"],
     interest: "SCRABBLE",

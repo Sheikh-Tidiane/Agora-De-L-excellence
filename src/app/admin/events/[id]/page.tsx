@@ -108,6 +108,7 @@ async function EventAdmin({ params }: Pick<PageProps<"/admin/events/[id]">, "par
               endsAt: toLocalDateTime(event.endsAt),
               capacity: event.capacity ? String(event.capacity) : "",
               isPublic: event.isPublic,
+              game: event.game ?? "",
               cancellationDeadlineHours:
                 event.cancellationDeadlineHours !== null
                   ? String(event.cancellationDeadlineHours)

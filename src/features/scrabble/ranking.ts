@@ -11,7 +11,11 @@
  * - équipes : chaque équipe additionne victoires, scores et différentiel de ses joueurs, puis est
  *   classée selon la même règle ; une équipe dont aucun joueur n'a joué n'est pas classée.
  */
-export type RankingRuleCode = "WINS_SCORE_SPREAD" | "CUMULATIVE_SCORE";
+import type { ChessStats } from "@/features/scrabble/chess-ranking";
+
+/** Règles de classement. `ECHECS_POINTS` est calculée à part (`chess-ranking.ts`). */
+export type RankingRuleCode = "WINS_SCORE_SPREAD" | "CUMULATIVE_SCORE" | "ECHECS_POINTS";
+export type ScrabbleRankingRule = Exclude<RankingRuleCode, "ECHECS_POINTS">;
 
 export type RankingParticipant = {
   id: string;
@@ -36,7 +40,7 @@ export type RankingMatch = {
 };
 
 export type RankingInput = {
-  rule: RankingRuleCode;
+  rule: ScrabbleRankingRule;
   participants: readonly RankingParticipant[];
   scores: readonly RankingScore[];
   /** Parties du mode classique. En duplicate : aucune. */
@@ -64,6 +68,8 @@ export type Standing = Stats & {
   withdrawn: boolean;
   /** `null` : aucune manche jouée, non classé. */
   rank: number | null;
+  /** Échecs : points, Buchholz, exemptions (absent au Scrabble). */
+  chess?: ChessStats;
 };
 
 export type TeamStanding = Stats & {
@@ -93,7 +99,7 @@ const emptyStats = (): Stats => ({
 const key = (roundId: string, participantId: string) => `${roundId}:${participantId}`;
 
 /** Compare deux bilans selon la règle : négatif si `a` passe devant `b`, 0 en cas d'égalité parfaite. */
-export function compareStats(rule: RankingRuleCode, a: Stats, b: Stats): number {
+export function compareStats(rule: ScrabbleRankingRule, a: Stats, b: Stats): number {
   if (rule === "CUMULATIVE_SCORE") return b.totalScore - a.totalScore;
   return b.wins - a.wins || b.totalScore - a.totalScore || b.spread - a.spread;
 }
@@ -180,7 +186,7 @@ type Rankable = Stats & { id: string; sortKey: string; group: number };
  * Rangs « 1, 1, 3 » dans l'ordre : groupe (0 = classé, 1 = retiré), puis la règle ;
  * à égalité parfaite, même rang. Les non-classés (aucune manche) reçoivent `null`.
  */
-function assignRanks(rule: RankingRuleCode, rows: Rankable[]): Map<string, number | null> {
+function assignRanks(rule: ScrabbleRankingRule, rows: Rankable[]): Map<string, number | null> {
   const ranks = new Map<string, number | null>();
   const sorted = rows
     .filter((row) => row.played > 0)

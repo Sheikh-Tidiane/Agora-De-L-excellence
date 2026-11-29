@@ -111,7 +111,7 @@ function renderHtml({
     ${fallback}
   </td></tr>
   <tr><td style="padding:22px 4px 0;font-family:${sans};font-size:13px;line-height:1.5;color:${couleurs.gris};">
-    ${escapeHtml(site.name)} · ${escapeHtml(site.baseline)} à ${escapeHtml(site.city)}<br>
+    ${escapeHtml(site.name)} · ${escapeHtml(site.tagline)}<br>
     Message envoyé automatiquement, merci de ne pas y répondre.
   </td></tr>
 </table>
@@ -131,7 +131,7 @@ function renderText({ title, paragraphs, action, links = [], notes }: Layout): s
     ...(links.length ? [...links.map((link) => `${link.label} : ${link.url}`), ""] : []),
     ...notes,
     "",
-    `${site.name} · ${site.baseline} à ${site.city}`,
+    `${site.name} · ${site.tagline}`,
   ].join("\n");
 }
 

@@ -67,9 +67,7 @@ export async function SiteFooter() {
               {club.slogan}
             </p>
           ) : null}
-          <p className="mt-3 text-ivoire/80">
-            {site.baseline} · {site.city}, Sénégal
-          </p>
+          <p className="mt-3 text-ivoire/80">{site.tagline}, Sénégal</p>
           {socials.length > 0 ? (
             <ul aria-label="Réseaux sociaux" className="mt-4 -ml-2 flex flex-wrap">
               {socials.map((social) => (

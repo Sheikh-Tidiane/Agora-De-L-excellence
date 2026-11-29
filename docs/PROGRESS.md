@@ -135,3 +135,16 @@ Playwright du parcours, contrôle visuel à 375 px et 1440 px, `docs/REGLES-METI
 - Tests : `admin-deletions.db.test.ts`, `memberships/requests.db.test.ts`, contact et badges en
   base, matrice de sécurité des actions, parcours `e2e/suppressions-admin.spec.ts` (capture à
   375 px du panneau d'un message).
+
+## Repositionnement : lecture et jeux de l'esprit
+
+- Formule « Le club de la lecture et des jeux de l’esprit, à Dakar » : `site.ts` (`baseline`,
+  `tagline`, `description`), titres et descriptions, données structurées, accueil, Le club,
+  Activités, pied de page, e-mails, manifest, README, `docs/CONTENUS-CLUB.md`.
+- « Les Tournois de l’esprit » (Scrabble et échecs) : jeu par tournoi (migration sans perte),
+  échecs (1 / ½ / 0, exemption, Buchholz puis victoires, appariement manuel), classement mensuel,
+  palmarès et records par jeu, types d'événements renommés avec le jeu sur la fiche, badge
+  « Maître de l’échiquier », rôle « Responsable des tournois ». Adresses `/tournois` et
+  `/member/tournois` (redirections depuis `/scrabble`).
+- Tests : `chess-ranking.test.ts`, `echecs.db.test.ts`, matrice de sécurité, parcours
+  `e2e/tournois-echecs.spec.ts` (captures 375 et 1440 px dans `docs/captures/tournois/`).

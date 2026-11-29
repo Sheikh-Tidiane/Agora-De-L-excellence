@@ -14,12 +14,18 @@ async function checkRefs(tx: Db, data: RecordData) {
     throw new AppError("VALIDATION", undefined, { fieldErrors: { userId: "Membre introuvable." } });
   }
   if (data.tournamentId) {
-    const exists = await tx.tournament.count({
+    const tournament = await tx.tournament.findFirst({
       where: { id: data.tournamentId, archivedAt: null },
+      select: { game: true },
     });
-    if (!exists) {
+    if (!tournament) {
       throw new AppError("VALIDATION", undefined, {
         fieldErrors: { tournamentId: "Tournoi introuvable." },
+      });
+    }
+    if (tournament.game !== data.game) {
+      throw new AppError("VALIDATION", undefined, {
+        fieldErrors: { tournamentId: "Ce tournoi n’est pas du même jeu que le record." },
       });
     }
   }

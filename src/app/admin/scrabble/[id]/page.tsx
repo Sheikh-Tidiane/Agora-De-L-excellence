@@ -9,6 +9,7 @@ import {
   ruleLabels,
   statusLabels,
   statusTones,
+  gameLabels,
 } from "@/features/scrabble/components/labels";
 import { ResultsPanel } from "@/features/scrabble/components/results-panel";
 import { RosterPanel } from "@/features/scrabble/components/roster-panel";
@@ -30,6 +31,7 @@ async function Tournament({ params }: Pick<PageProps<"/admin/scrabble/[id]">, "p
   if (!t) notFound();
 
   const classic = t.gameMode === "CLASSIC";
+  const chess = t.game === "ECHECS";
   const locked = t.resultsValidatedAt !== null;
   const nameOf = new Map(t.participants.map((p) => [p.id, p]));
   const teamName = new Map(t.teams.map((team) => [team.id, team.name]));
@@ -47,6 +49,7 @@ async function Tournament({ params }: Pick<PageProps<"/admin/scrabble/[id]">, "p
       forfeits: s.forfeits,
       totalScore: s.totalScore,
       spread: s.spread,
+      chess: s.chess,
     };
   });
   const teamLines: StandingLine[] = t.ranking.teams.map((team) => ({
@@ -89,8 +92,8 @@ async function Tournament({ params }: Pick<PageProps<"/admin/scrabble/[id]">, "p
           </>
         }
       >
-        {formatDateTime(t.startsAt)} · {formatLabels[t.format]} · {modeLabels[t.gameMode]} ·{" "}
-        {ruleLabels[t.rankingRule]}
+        {gameLabels[t.game]} · {formatDateTime(t.startsAt)} · {formatLabels[t.format]}
+        {chess ? "" : ` · ${modeLabels[t.gameMode]}`} · {ruleLabels[t.rankingRule]}
         {t.countsForMonthly ? "" : " · hors classement mensuel"}
       </AdminPageHeader>
 
@@ -111,6 +114,7 @@ async function Tournament({ params }: Pick<PageProps<"/admin/scrabble/[id]">, "p
             rounds={t.rounds}
             entry={t.entry}
             classic={classic}
+            chess={chess}
             players={activePlayers}
             canPlay={PLAY_STATUSES.includes(t.status)}
             locked={locked}
@@ -122,18 +126,18 @@ async function Tournament({ params }: Pick<PageProps<"/admin/scrabble/[id]">, "p
             <p className="petit mt-1 text-gris">
               {locked
                 ? "Rangs figés à la validation."
-                : "Calculé en direct sur les scores saisis ; rien n’est public avant la publication."}
+                : `Calculé en direct sur les ${chess ? "résultats" : "scores"} saisis ; rien n’est public avant la publication.`}
             </p>
             {lines.length === 0 ? (
               <p className="mt-4 border-t border-indigo/20 pt-4 text-gris">
-                Le classement apparaît dès les premiers scores.
+                Le classement apparaît dès les premiers {chess ? "résultats" : "scores"}.
               </p>
             ) : (
               <div className="mt-4 space-y-8">
                 {t.format === "TEAMS" && teamLines.length > 0 ? (
                   <StandingsTable lines={teamLines} classic={classic} caption="Équipes" />
                 ) : null}
-                <StandingsTable lines={lines} classic={classic} caption="Joueurs" />
+                <StandingsTable lines={lines} classic={classic} chess={chess} caption="Joueurs" />
               </div>
             )}
           </section>

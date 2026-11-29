@@ -31,7 +31,7 @@ export const footerNav: {
       { label: "Activités", href: "/activities" },
       { label: "Actualités", href: "/news" },
       { label: "Archives", href: "/archives" },
-      { label: "Scrabble", href: "/scrabble" },
+      { label: "Tournois de l’esprit", href: "/tournois" },
       { label: "Contact", href: "/contact" },
     ],
   },
@@ -61,7 +61,8 @@ export const memberTabs = [
   { label: "Accueil", key: "home", href: "/member", ready: true },
   { label: "Lectures", key: "readings", href: "/member/readings", ready: true },
   { label: "Événements", key: "events", href: "/member/events", ready: true },
-  { label: "Scrabble", key: "scrabble", href: "/member/scrabble", ready: true },
+  // Clé historique `scrabble` (icône, onglet des jeux de l'esprit) : Scrabble, échecs et quiz.
+  { label: "Tournois", key: "scrabble", href: "/member/tournois", ready: true },
   { label: "Profil", key: "profile", href: "/member/profile", ready: true },
 ] as const;
 
@@ -76,7 +77,7 @@ export function activeMemberTab(pathname: string): MemberTabKey | null {
   }
   // La carte de membre se range sous « Profil ».
   if (best?.key === "home" && pathname.startsWith("/member/card")) return "profile";
-  // Les quiz se rangent sous « Scrabble » (onglet des jeux de l'esprit).
+  // Les quiz se rangent sous « Tournois » (onglet des jeux de l'esprit).
   if (best?.key === "home" && pathname.startsWith("/member/quiz")) return "scrabble";
   return best?.key ?? null;
 }

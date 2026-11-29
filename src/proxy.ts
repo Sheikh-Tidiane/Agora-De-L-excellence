@@ -16,7 +16,7 @@ import { publicPageExists, type PublicSection } from "@/lib/public-pages";
  *    envoie 200 avant que la page ne découvre l'absence de la fiche.
  * 3. Assistant non configuré (`isAssistantEnabled`) : `/member/assistant` répond 404.
  */
-const PUBLIC_SHEET = /^\/(library|news|events|scrabble)\/([^/]+)$/;
+const PUBLIC_SHEET = /^\/(library|news|events|tournois)\/([^/]+)$/;
 /** Pages fixes rangées sous ces préfixes : jamais des fiches. */
 const FIXED = new Set(["/events/registration", "/events/avis"]);
 
@@ -59,6 +59,6 @@ export const config = {
     "/library/:slug",
     "/news/:slug",
     "/events/:slug",
-    "/scrabble/:slug",
+    "/tournois/:slug",
   ],
 };

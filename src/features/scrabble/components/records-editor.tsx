@@ -10,12 +10,15 @@ import {
   deleteRecordAction,
   replaceRecordAction,
 } from "@/features/scrabble/actions";
+import { gameLabels } from "@/features/scrabble/components/labels";
+import type { GameCode } from "@/features/scrabble/rules";
 import { recordSchema } from "@/features/scrabble/schemas";
 import { formatShortDate } from "@/lib/dates";
 import { zodFieldErrors } from "@/lib/errors";
 
 export type AdminRecordRow = {
   id: string;
+  game: GameCode;
   category: string;
   value: string;
   holder: string;
@@ -34,6 +37,7 @@ type Values = {
 const blank: Values = { category: "", value: "", holderName: "", tournamentId: "", achievedAt: "" };
 
 function RecordForm({
+  game,
   initial,
   tournaments,
   submitLabel,
@@ -41,6 +45,7 @@ function RecordForm({
   pending,
   onCancel,
 }: {
+  game: GameCode;
   initial: Values;
   tournaments: { id: string; name: string }[];
   submitLabel: string;
@@ -58,7 +63,7 @@ function RecordForm({
       className="grid gap-4 sm:grid-cols-2"
       onSubmit={async (e) => {
         e.preventDefault();
-        const input = toInput(values);
+        const input = toInput(game, values);
         const parsed = recordSchema.safeParse(input);
         if (!parsed.success) return setErrors(zodFieldErrors(parsed.error));
         setErrors({});
@@ -114,7 +119,8 @@ function RecordForm({
   );
 }
 
-const toInput = (values: Values) => ({
+const toInput = (game: GameCode, values: Values) => ({
+  game,
   category: values.category,
   value: values.value,
   holderName: values.holderName,
@@ -128,9 +134,12 @@ const toInput = (values: Values) => ({
  * l'ancien reste dans l'historique, marqué « battu ».
  */
 export function RecordsEditor({
+  game,
   records,
   tournaments,
 }: {
+  /** Jeu affiché : les records sont tenus séparément pour chaque jeu. */
+  game: GameCode;
   records: AdminRecordRow[];
   tournaments: { id: string; name: string }[];
 }) {
@@ -143,7 +152,7 @@ export function RecordsEditor({
     <div className="grid gap-12 xl:grid-cols-12">
       <section aria-labelledby="records-titre" className="xl:col-span-7">
         <h2 id="records-titre" className="titre-3">
-          Records en cours
+          Records en cours · {gameLabels[game]}
         </h2>
         {current.length === 0 ? (
           <p className="mt-4 border-t border-indigo/20 pt-4 text-gris">
@@ -156,6 +165,7 @@ export function RecordsEditor({
               <li key={record.id} className="border-t border-indigo/20 py-4">
                 {replacing === record.id ? (
                   <RecordForm
+                    game={game}
                     initial={{ ...blank, category: record.category }}
                     tournaments={tournaments}
                     submitLabel="Enregistrer le nouveau record"
@@ -225,10 +235,11 @@ export function RecordsEditor({
         className="rounded-[16px] bg-blanc p-5 lg:p-6 xl:col-span-5"
       >
         <h2 id="nouveau-record" className="font-serif text-xl">
-          Nouveau record
+          Nouveau record · {gameLabels[game]}
         </h2>
         <div className="mt-4">
           <RecordForm
+            game={game}
             initial={blank}
             tournaments={tournaments}
             submitLabel="Ajouter le record"

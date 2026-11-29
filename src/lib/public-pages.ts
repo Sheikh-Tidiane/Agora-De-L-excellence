@@ -9,7 +9,7 @@ import { prisma } from "@/lib/prisma";
  */
 const SLUG = /^[a-z0-9-]{1,160}$/;
 
-export type PublicSection = "library" | "news" | "events" | "scrabble";
+export type PublicSection = "library" | "news" | "events" | "tournois";
 
 export async function publicPageExists(
   section: PublicSection,
@@ -34,7 +34,7 @@ export async function publicPageExists(
           where: { slug, status: { not: "DRAFT" }, archivedAt: null },
         })) > 0
       );
-    case "scrabble":
+    case "tournois":
       return (
         (await prisma.tournament.count({
           where: { slug, status: { in: [...PUBLIC_STATUSES] }, archivedAt: null },

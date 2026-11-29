@@ -6,7 +6,12 @@ import { useAdminAction } from "@/components/admin/use-admin-action";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { createTournamentAction, updateTournamentAction } from "@/features/scrabble/actions";
-import { formatLabels, modeLabels, ruleLabels } from "@/features/scrabble/components/labels";
+import {
+  formatLabels,
+  gameLabels,
+  modeLabels,
+  ruleLabels,
+} from "@/features/scrabble/components/labels";
 import { tournamentSchema } from "@/features/scrabble/schemas";
 import { zodFieldErrors } from "@/lib/errors";
 
@@ -14,9 +19,10 @@ export type TournamentFormValues = {
   name: string;
   description: string;
   rules: string;
+  game: "SCRABBLE" | "ECHECS";
   format: "INDIVIDUAL" | "TEAMS";
   gameMode: "DUPLICATE" | "CLASSIC";
-  rankingRule: "WINS_SCORE_SPREAD" | "CUMULATIVE_SCORE";
+  rankingRule: "WINS_SCORE_SPREAD" | "CUMULATIVE_SCORE" | "ECHECS_POINTS";
   isInterclub: boolean;
   countsForMonthly: boolean;
   location: string;
@@ -33,8 +39,9 @@ const aria = (id: string, error?: string) => ({
 });
 
 /**
- * Réglages d'un tournoi. Le classement suit le mode de jeu par défaut (duplicate : cumul ;
- * classique : victoires), mais reste modifiable : la règle choisie est affichée aux joueurs.
+ * Réglages d'un tournoi. Le jeu d'abord : aux échecs, la formule est imposée (individuel, partie
+ * à deux, classement aux points puis Buchholz). Au Scrabble, le classement suit le mode de jeu
+ * par défaut (duplicate : cumul ; classique : victoires), mais reste modifiable.
  */
 export function TournamentForm({
   tournamentId,
@@ -55,6 +62,24 @@ export function TournamentForm({
 
   const set = <K extends keyof TournamentFormValues>(key: K, value: TournamentFormValues[K]) =>
     setValues((current) => ({ ...current, [key]: value }));
+  const chess = values.game === "ECHECS";
+  const setGame = (game: TournamentFormValues["game"]) =>
+    setValues((current) =>
+      game === "ECHECS"
+        ? {
+            ...current,
+            game,
+            format: "INDIVIDUAL",
+            gameMode: "CLASSIC",
+            rankingRule: "ECHECS_POINTS",
+          }
+        : {
+            ...current,
+            game,
+            rankingRule:
+              current.gameMode === "DUPLICATE" ? "CUMULATIVE_SCORE" : "WINS_SCORE_SPREAD",
+          },
+    );
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -107,61 +132,93 @@ export function TournamentForm({
         </Field>
       </div>
 
-      <fieldset className="grid gap-5 sm:grid-cols-2" disabled={locked}>
-        <legend className="sr-only">Formule</legend>
-        <Field
-          id="t-format"
-          label="Format"
-          hint={locked ? "Figé : des manches existent." : undefined}
-        >
-          <Select
-            {...aria("t-format")}
-            value={values.format}
-            onChange={(e) => set("format", e.target.value as TournamentFormValues["format"])}
-          >
-            {Object.entries(formatLabels).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field id="t-gameMode" label="Mode de jeu">
-          <Select
-            {...aria("t-gameMode")}
-            value={values.gameMode}
-            onChange={(e) => {
-              const gameMode = e.target.value as TournamentFormValues["gameMode"];
-              setValues((current) => ({
-                ...current,
-                gameMode,
-                rankingRule: gameMode === "DUPLICATE" ? "CUMULATIVE_SCORE" : "WINS_SCORE_SPREAD",
-              }));
-            }}
-          >
-            {Object.entries(modeLabels).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field id="t-rankingRule" label="Règle de classement" className="sm:col-span-2">
-          <Select
-            {...aria("t-rankingRule")}
-            value={values.rankingRule}
-            onChange={(e) =>
-              set("rankingRule", e.target.value as TournamentFormValues["rankingRule"])
-            }
-          >
-            {Object.entries(ruleLabels).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </Select>
-        </Field>
+      <fieldset disabled={locked}>
+        <legend className="mb-1.5 text-[0.9375rem] font-semibold">Jeu</legend>
+        <div className="flex flex-wrap gap-2">
+          {(["SCRABBLE", "ECHECS"] as const).map((game) => (
+            <label
+              key={game}
+              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-indigo/25 px-4 has-checked:border-indigo has-checked:bg-indigo has-checked:text-ivoire"
+            >
+              <input
+                type="radio"
+                name="t-game"
+                value={game}
+                checked={values.game === game}
+                onChange={() => setGame(game)}
+                className="sr-only"
+              />
+              {gameLabels[game]}
+            </label>
+          ))}
+        </div>
+        {locked ? <p className="petit mt-1.5 text-gris">Figé : des manches existent.</p> : null}
       </fieldset>
+
+      {chess ? (
+        <p className="rounded-champ bg-sable px-4 py-3 text-[0.9375rem]">
+          Échecs : tournoi individuel, parties à deux (le joueur A a les Blancs), appariements
+          saisis par vous. Classement : {ruleLabels.ECHECS_POINTS.toLowerCase()}.
+        </p>
+      ) : (
+        <fieldset className="grid gap-5 sm:grid-cols-2" disabled={locked}>
+          <legend className="sr-only">Formule</legend>
+          <Field
+            id="t-format"
+            label="Format"
+            hint={locked ? "Figé : des manches existent." : undefined}
+          >
+            <Select
+              {...aria("t-format")}
+              value={values.format}
+              onChange={(e) => set("format", e.target.value as TournamentFormValues["format"])}
+            >
+              {Object.entries(formatLabels).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field id="t-gameMode" label="Mode de jeu">
+            <Select
+              {...aria("t-gameMode")}
+              value={values.gameMode}
+              onChange={(e) => {
+                const gameMode = e.target.value as TournamentFormValues["gameMode"];
+                setValues((current) => ({
+                  ...current,
+                  gameMode,
+                  rankingRule: gameMode === "DUPLICATE" ? "CUMULATIVE_SCORE" : "WINS_SCORE_SPREAD",
+                }));
+              }}
+            >
+              {Object.entries(modeLabels).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field id="t-rankingRule" label="Règle de classement" className="sm:col-span-2">
+            <Select
+              {...aria("t-rankingRule")}
+              value={values.rankingRule}
+              onChange={(e) =>
+                set("rankingRule", e.target.value as TournamentFormValues["rankingRule"])
+              }
+            >
+              {Object.entries(ruleLabels)
+                .filter(([value]) => value !== "ECHECS_POINTS")
+                .map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+            </Select>
+          </Field>
+        </fieldset>
+      )}
 
       <div className="space-y-2">
         <label className="flex min-h-11 items-center gap-3">

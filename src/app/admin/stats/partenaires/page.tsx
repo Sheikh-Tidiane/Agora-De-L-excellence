@@ -113,7 +113,7 @@ async function Partners({
           hint="déclarés par les membres"
         />
         <Figure
-          label="Tournois de Scrabble"
+          label="Tournois de l’esprit (Scrabble et échecs)"
           value={String(stats.tournaments)}
           hint={`${stats.rounds} manches jouées`}
         />

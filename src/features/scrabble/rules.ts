@@ -4,6 +4,18 @@
  */
 import { lastNameInitial } from "@/features/gamification/rules";
 
+/** Jeux des Tournois de l'esprit. */
+export type GameCode = "SCRABBLE" | "ECHECS";
+export const gameCodes = ["SCRABBLE", "ECHECS"] as const satisfies readonly GameCode[];
+export const gameLabels: Record<GameCode, string> = { SCRABBLE: "Scrabble", ECHECS: "Échecs" };
+/** Valeur du paramètre `?jeu=` des pages publiques. */
+export const gameSlugs: Record<GameCode, string> = { SCRABBLE: "scrabble", ECHECS: "echecs" };
+
+/** Jeu demandé par `?jeu=` ; Scrabble par défaut (valeur absente ou inconnue). */
+export function parseGame(value: unknown): GameCode {
+  return value === gameSlugs.ECHECS ? "ECHECS" : "SCRABBLE";
+}
+
 export type TournamentStatusCode =
   "DRAFT" | "REGISTRATION_OPEN" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
 
@@ -57,7 +69,10 @@ export const PUBLIC_STATUSES: readonly TournamentStatusCode[] = [
  * Adresse publique d'un tournoi (lien des notifications de résultats). La page est construite par
  * l'interface : garder cette fonction alignée sur la route réelle.
  */
-export const tournamentPublicPath = (slug: string) => `/scrabble/${slug}`;
+export const tournamentPublicPath = (slug: string) => `/tournois/${slug}`;
+
+/** Liste publique des tournois d'un jeu (calendrier, palmarès, records, classement mensuel). */
+export const tournamentsPublicPath = (game: GameCode) => `/tournois?jeu=${gameSlugs[game]}`;
 
 /** « à la 1re place », « à la 2e place »… */
 export function placeLabel(rank: number): string {
@@ -102,16 +117,39 @@ export function placementPoints(rank: number | null, rankedCount: number): numbe
   return rankedCount - rank + 1;
 }
 
-/** Saisie attendue d'une manche : un score par joueur non retiré (duplicate) ou par joueur d'une partie (classique). */
+/**
+ * Saisie attendue d'une manche : un score par joueur non retiré (duplicate), par joueur d'une
+ * partie (classique) ; aux échecs, un résultat par partie (`missing` : joueurs des parties sans
+ * résultat).
+ */
 export function expectedEntries(input: {
   classic: boolean;
+  chess?: boolean;
   activeParticipantIds: readonly string[];
-  matches: readonly { participantAId: string; participantBId: string }[];
+  matches: readonly {
+    participantAId: string;
+    participantBId: string | null;
+    chessResult?: string | null;
+  }[];
   scoredParticipantIds: readonly string[];
 }): { expected: number; entered: number; missing: string[] } {
+  if (input.chess) {
+    const pending = input.matches.filter((m) => !m.chessResult);
+    return {
+      expected: input.matches.length,
+      entered: input.matches.length - pending.length,
+      missing: pending.flatMap((m) => [
+        m.participantAId,
+        ...(m.participantBId ? [m.participantBId] : []),
+      ]),
+    };
+  }
   const scored = new Set(input.scoredParticipantIds);
   const expected = input.classic
-    ? input.matches.flatMap((m) => [m.participantAId, m.participantBId])
+    ? input.matches.flatMap((m) => [
+        m.participantAId,
+        ...(m.participantBId ? [m.participantBId] : []),
+      ])
     : [...new Set([...input.activeParticipantIds, ...input.scoredParticipantIds])];
   const missing = expected.filter((id) => !scored.has(id));
   return { expected: expected.length, entered: expected.length - missing.length, missing };

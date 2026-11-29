@@ -1,8 +1,9 @@
 # L’Agora de l’Excellence
 
-Plateforme web du club de lecture et de Scrabble « L’Agora de l’Excellence », à Dakar : site
-public, adhésion en ligne, espace membre (lectures, rencontres, carte de membre avec QR code,
-points et badges, Scrabble, quiz, assistant « Le Compagnon des Lettres ») et administration.
+Plateforme web de « L’Agora de l’Excellence », le club de la lecture et des jeux de l’esprit
+(Scrabble, échecs, éloquence, quiz), à Dakar : site public, adhésion en ligne, espace membre
+(lectures, rencontres, carte de membre avec QR code, points et badges, tournois de Scrabble et
+d’échecs, quiz, assistant « Le Compagnon des Lettres ») et administration.
 
 - Interface en français, conçue d'abord pour le téléphone.
 - Règles du club : [`docs/REGLES-METIER.md`](docs/REGLES-METIER.md). Choix techniques :

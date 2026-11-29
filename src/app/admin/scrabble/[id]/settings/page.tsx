@@ -23,7 +23,7 @@ async function Settings({ params }: Pick<PageProps<"/admin/scrabble/[id]/setting
     <>
       <AdminPageHeader title={tournament ? tournament.name : "Nouveau tournoi"}>
         {tournament
-          ? "Format et mode de jeu se figent dès la première manche."
+          ? "Le jeu, le format et le mode de jeu se figent dès la première manche."
           : "Il est créé en brouillon, invisible du public : vous inscrivez les joueurs, puis vous ouvrez les inscriptions ou lancez le tournoi."}
       </AdminPageHeader>
       <TournamentForm
@@ -37,6 +37,7 @@ async function Settings({ params }: Pick<PageProps<"/admin/scrabble/[id]/setting
           name: tournament?.name ?? "",
           description: tournament?.description ?? "",
           rules: tournament?.rules ?? "",
+          game: tournament?.game ?? "SCRABBLE",
           format: tournament?.format ?? "INDIVIDUAL",
           gameMode: tournament?.gameMode ?? "DUPLICATE",
           rankingRule: tournament?.rankingRule ?? "CUMULATIVE_SCORE",

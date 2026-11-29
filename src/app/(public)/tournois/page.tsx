@@ -17,15 +17,51 @@ import {
   type PublicPlayer,
   type PublicTournamentSummary,
 } from "@/features/scrabble/queries";
-import { tournamentPublicPath } from "@/features/scrabble/rules";
+import {
+  gameCodes,
+  gameLabels,
+  parseGame,
+  tournamentPublicPath,
+  tournamentsPublicPath,
+  type GameCode,
+} from "@/features/scrabble/rules";
+import { cn } from "@/lib/utils";
 import { eventDateParts, formatDate, formatMonthYear } from "@/lib/dates";
 
 export const metadata: Metadata = {
-  title: "Tournois de Scrabble",
+  title: "Tournois de l’esprit : Scrabble et échecs",
   description:
-    "Les tournois de Scrabble de L’Agora de l’Excellence à Dakar : calendrier, résultats, palmarès et records du club.",
-  alternates: { canonical: "/scrabble" },
+    "Les tournois de Scrabble et d’échecs de L’Agora de l’Excellence à Dakar : initiation, calendrier, résultats, palmarès et records du club.",
+  alternates: { canonical: "/tournois" },
 };
+
+type Props = PageProps<"/tournois">;
+
+/** Choix du jeu : deux onglets-liens (`?jeu=scrabble`, `?jeu=echecs`), lisibles sans JavaScript. */
+function GameTabs({ game }: { game: GameCode }) {
+  return (
+    <nav aria-label="Jeu" className="page pt-8 lg:pt-12">
+      <ul className="flex gap-2">
+        {gameCodes.map((code) => (
+          <li key={code}>
+            <Link
+              href={tournamentsPublicPath(code)}
+              aria-current={code === game ? "page" : undefined}
+              className={cn(
+                "inline-flex min-h-11 items-center rounded-full border px-5 font-semibold transition-colors",
+                code === game
+                  ? "border-indigo bg-indigo text-ivoire"
+                  : "border-indigo/25 hover:border-indigo",
+              )}
+            >
+              {gameLabels[code]}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
 
 const rangs = gradins(
   [
@@ -88,7 +124,7 @@ function TournamentLine({ tournament }: { tournament: PublicTournamentSummary })
 }
 
 /** Palmarès : section indigo, chaque victoire sur une rangée, comme un gradin. */
-function Palmares({ entries }: { entries: PalmaresEntry[] }) {
+function Palmares({ entries, game }: { entries: PalmaresEntry[]; game: GameCode }) {
   return (
     <section
       aria-labelledby="palmares-titre"
@@ -104,11 +140,11 @@ function Palmares({ entries }: { entries: PalmaresEntry[] }) {
         <div className="lg:col-span-4">
           <LetterTile letter="P" tone="ivoire" className="text-[64px] lg:text-[96px]" />
           <h2 id="palmares-titre" className="titre-1 mt-6">
-            Palmarès
+            Palmarès {game === "ECHECS" ? "échecs" : "Scrabble"}
           </h2>
           <p className="mt-4 max-w-[22rem] text-ivoire/80">
-            Les vainqueurs de chaque tournoi, une fois les résultats validés par le responsable
-            Scrabble.
+            Les vainqueurs de chaque tournoi, une fois les résultats validés par le responsable des
+            tournois.
           </p>
         </div>
         <ol className="relative mt-10 border-b border-ivoire/15 lg:col-span-7 lg:col-start-6 lg:mt-0">
@@ -135,13 +171,14 @@ function Palmares({ entries }: { entries: PalmaresEntry[] }) {
   );
 }
 
-async function ScrabbleContent() {
+async function TournamentsContent({ searchParams }: Pick<Props, "searchParams">) {
   // « À venir » dépend de l'heure de la requête : rendu à chaque visite, sous <Suspense>.
   await connection();
+  const game = parseGame((await searchParams).jeu);
   const [tournaments, palmares, records] = await Promise.all([
-    getPublicTournaments(),
-    getPalmares(),
-    getCurrentRecords(),
+    getPublicTournaments(game),
+    getPalmares(game),
+    getCurrentRecords(game),
   ]);
   const now = new Date().getTime();
   const upcoming = tournaments
@@ -156,10 +193,15 @@ async function ScrabbleContent() {
 
   return (
     <>
+      <GameTabs game={game} />
       {tournaments.length === 0 ? (
         <div className="page py-12 lg:py-24">
           <EmptyState
-            title="Le premier tournoi se prépare"
+            title={
+              game === "ECHECS"
+                ? "Le premier tournoi d’échecs se prépare"
+                : "Le premier tournoi de Scrabble se prépare"
+            }
             action={
               <Link href="/events" className={buttonVariants({ variant: "contour" })}>
                 Voir l’agenda
@@ -190,11 +232,11 @@ async function ScrabbleContent() {
               </div>
             </section>
           ) : null}
-          {palmares.length > 0 ? <Palmares entries={palmares} /> : null}
+          {palmares.length > 0 ? <Palmares entries={palmares} game={game} /> : null}
           {records.length > 0 ? (
             <section aria-labelledby="records-titre" className="page py-12 lg:py-24">
               <h2 id="records-titre" className="titre-1">
-                Records du club
+                Records du club · {gameLabels[game]}
               </h2>
               <dl className="mt-8 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
                 {records.map((record) => (
@@ -234,7 +276,7 @@ async function ScrabbleContent() {
   );
 }
 
-function ScrabbleSkeleton() {
+function TournamentsSkeleton() {
   return (
     <div aria-hidden="true" className="page py-12 lg:py-24">
       {Array.from({ length: 3 }, (_, i) => (
@@ -244,21 +286,22 @@ function ScrabbleSkeleton() {
   );
 }
 
-export default function ScrabblePage() {
+export default function TournamentsPage({ searchParams }: Props) {
   return (
     <>
       <PageIntro
-        surtitre="Les Tournois de Scrabble"
-        letter="S"
+        surtitre="Les Tournois de l’esprit"
+        letter="T"
         tone="indigo"
         arc="b"
-        title="La table, les tuiles, le chrono."
+        title="Les tuiles, l’échiquier, le chrono."
       >
-        Des séances d’initiation pour apprendre, puis des compétitions sur place, en duplicate ou en
-        partie classique, avec un classement mensuel pour les membres.
+        Au Scrabble comme aux échecs : des séances d’initiation pour les débutants, puis des
+        compétitions individuelles ou par équipes, avec un classement mensuel, des records et des
+        récompenses.
       </PageIntro>
-      <Suspense fallback={<ScrabbleSkeleton />}>
-        <ScrabbleContent />
+      <Suspense fallback={<TournamentsSkeleton />}>
+        <TournamentsContent searchParams={searchParams} />
       </Suspense>
     </>
   );

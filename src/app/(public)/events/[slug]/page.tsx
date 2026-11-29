@@ -76,6 +76,18 @@ async function EventSheet({ params }: Pick<Props, "params">) {
       "Horaire",
       event.endsAt ? `De ${date.time} à ${formatTime(event.endsAt)}` : `À partir de ${date.time}`,
     ],
+    ...(event.activities.some((c) => c === "INITIATION_SCRABBLE" || c === "TOURNOI_SCRABBLE")
+      ? [
+          [
+            "Jeu",
+            event.game === "ECHECS"
+              ? "Échecs"
+              : event.game === "SCRABBLE"
+                ? "Scrabble"
+                : "Scrabble et échecs",
+          ],
+        ]
+      : []),
     ["Lieu", placeLabel(event.location)],
     ["Pour qui", event.isPublic ? "Ouvert à tous, membres ou non" : "Réservé aux membres du club"],
     [

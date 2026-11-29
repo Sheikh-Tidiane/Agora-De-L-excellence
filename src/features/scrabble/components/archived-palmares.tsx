@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { PalmaresEntry } from "@/features/scrabble/queries";
-import { tournamentPublicPath } from "@/features/scrabble/rules";
+import { tournamentPublicPath, type GameCode } from "@/features/scrabble/rules";
 import { formatMonthYear } from "@/lib/dates";
 
 const winners = (entry: PalmaresEntry) =>
@@ -9,15 +9,13 @@ const winners = (entry: PalmaresEntry) =>
     : entry.winners.map((w) => (w.club ? `${w.name} (${w.club})` : w.name)).join(", ");
 
 /** Archives : palmarès des tournois aux résultats publiés, relié à la page de chaque tournoi. */
-export function ArchivedPalmares({ entries }: { entries: PalmaresEntry[] }) {
+export function ArchivedPalmares({ game, entries }: { game: GameCode; entries: PalmaresEntry[] }) {
+  const titleId = `palmares-archives-${game.toLowerCase()}`;
   return (
-    <section
-      aria-labelledby="palmares-archives-titre"
-      className="mt-12 lg:mt-20 lg:grid lg:grid-cols-12 lg:gap-8"
-    >
+    <section aria-labelledby={titleId} className="mt-12 lg:mt-20 lg:grid lg:grid-cols-12 lg:gap-8">
       <div className="lg:sticky lg:top-32 lg:col-span-3 lg:self-start">
-        <h2 id="palmares-archives-titre" className="titre-2">
-          Palmarès Scrabble
+        <h2 id={titleId} className="titre-2">
+          {game === "ECHECS" ? "Palmarès échecs" : "Palmarès Scrabble"}
         </h2>
         <p className="petit mt-2 max-w-[18rem] text-gris">
           Les vainqueurs des tournois, résultats validés.

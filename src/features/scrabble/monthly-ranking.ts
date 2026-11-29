@@ -1,9 +1,10 @@
 import { prisma, type Db } from "@/lib/prisma";
 import { monthBounds, rankStandings, type RankedRow } from "@/features/gamification/rules";
-import { placementPoints } from "@/features/scrabble/rules";
+import { placementPoints, type GameCode } from "@/features/scrabble/rules";
 
 /**
- * Classement mensuel du Scrabble (docs/DECISIONS.md, section 13) : sur les tournois comptés
+ * Classement mensuel d'un jeu (Scrabble ou échecs, tenus séparément ; docs/DECISIONS.md,
+ * section 13) : sur les tournois de ce jeu comptés
  * (`countsForMonthly`) dont les résultats sont **publiés** dans le mois (heure de Dakar), chaque
  * membre reçoit `classés − rang + 1` points de classement par tournoi (rang figé à la validation ;
  * en équipes, le rang de son équipe parmi les équipes classées). Membres actifs seulement, hors
@@ -24,12 +25,13 @@ export type MonthlyScrabbleRanking = {
 const TOP_SIZE = 10;
 
 export async function getMonthlyScrabbleRanking(
-  input: { now: Date; viewerId: string | null },
+  input: { now: Date; viewerId: string | null; game: GameCode },
   db: Db = prisma,
 ): Promise<MonthlyScrabbleRanking> {
   const { from, to } = monthBounds(input.now);
   const tournaments = await db.tournament.findMany({
     where: {
+      game: input.game,
       countsForMonthly: true,
       archivedAt: null,
       resultsValidatedAt: { not: null },

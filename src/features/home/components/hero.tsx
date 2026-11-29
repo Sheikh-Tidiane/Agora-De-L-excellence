@@ -58,10 +58,8 @@ export async function Hero() {
       <div className="page relative lg:grid lg:min-h-[calc(100svh-92px)] lg:grid-cols-12 lg:items-center lg:gap-8">
         <div className="relative z-10 pt-9 pb-8 lg:col-span-7 lg:py-24">
           <p className="surtitre">
-            <span className="sm:hidden">Lecture · Scrabble · {site.city}</span>
-            <span className="max-sm:hidden">
-              {site.baseline} · {site.city}
-            </span>
+            <span className="sm:hidden">Lecture · Jeux de l’esprit · {site.city}</span>
+            <span className="max-sm:hidden">{site.tagline}</span>
           </p>
           <h1 className="titre-affiche mt-4 text-[clamp(2.5rem,1.1rem+5.6vw,5.25rem)]! text-balance lg:mt-6">
             {lead}
@@ -69,8 +67,8 @@ export async function Hero() {
           </h1>
           <p className="chapo mt-5 text-gris lg:mt-8 lg:max-w-[31rem]">
             {club.shortName} est un lieu de rencontres, d’échanges, de culture, de réflexion et de
-            convivialité, autour de la lecture et des jeux de l’esprit. Une rencontre tous les
-            quinze jours, à {site.city}.
+            convivialité, autour de la lecture et des jeux de l’esprit : Scrabble, échecs, éloquence
+            et quiz. Une rencontre tous les quinze jours, à {site.city}.
           </p>
           <div className="mt-7 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6 lg:mt-10">
             <ByViewer

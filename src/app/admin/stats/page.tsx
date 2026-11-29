@@ -354,12 +354,12 @@ async function Stats({ searchParams }: Pick<PageProps<"/admin/stats">, "searchPa
         </div>
       </Section>
 
-      <Section id="scrabble-titre" title="Scrabble">
+      <Section id="scrabble-titre" title="Tournois de l’esprit">
         <div className="grid gap-x-10 sm:grid-cols-3">
           <Figure
             label="Tournois"
             value={String(scrabble.tournaments)}
-            hint="joués sur la période"
+            hint="Scrabble et échecs, joués sur la période"
           />
           <Figure
             label="Participants"
@@ -369,31 +369,35 @@ async function Stats({ searchParams }: Pick<PageProps<"/admin/stats">, "searchPa
           <Figure
             label="Manches jouées"
             value={String(scrabble.rounds)}
-            hint="avec des scores saisis"
+            hint="avec des scores ou des résultats saisis"
           />
         </div>
         {scrabble.rows.length > 0 ? (
           <div className="mt-8 grid gap-10 xl:grid-cols-2">
             <ChartFigure
               id="scores"
-              title="Score moyen par partie, tournoi par tournoi"
+              title="Scrabble : score moyen par partie, tournoi par tournoi"
               description="Évolution des scores : moyenne des parties jouées (forfaits exclus)."
               columns={["Tournoi", "Date", "Participants", "Manches", "Score moyen"]}
-              rows={scrabble.rows.map((r) => [
-                r.name,
-                formatShortDate(r.startsAt),
-                r.participants,
-                r.rounds,
-                r.averageScore === null ? "—" : Math.round(r.averageScore),
-              ])}
+              rows={scrabble.rows
+                .filter((r) => r.game === "SCRABBLE")
+                .map((r) => [
+                  r.name,
+                  formatShortDate(r.startsAt),
+                  r.participants,
+                  r.rounds,
+                  r.averageScore === null ? "—" : Math.round(r.averageScore),
+                ])}
             >
               <ColumnChart
                 id="scores"
                 unit="points en moyenne"
-                points={scrabble.rows.map((r) => ({
-                  label: formatShortDate(r.startsAt),
-                  value: Math.round(r.averageScore ?? 0),
-                }))}
+                points={scrabble.rows
+                  .filter((r) => r.game === "SCRABBLE")
+                  .map((r) => ({
+                    label: formatShortDate(r.startsAt),
+                    value: Math.round(r.averageScore ?? 0),
+                  }))}
               />
             </ChartFigure>
             <div className="min-w-0">
@@ -407,6 +411,7 @@ async function Stats({ searchParams }: Pick<PageProps<"/admin/stats">, "searchPa
                     <span className="min-w-0">
                       <span className="font-semibold">{r.name}</span>
                       <span className="petit block text-gris">
+                        {r.game === "ECHECS" ? "Échecs" : "Scrabble"} ·{" "}
                         {formatShortDate(r.startsAt)}
                         {r.interclub ? " · interclubs" : ""}
                       </span>

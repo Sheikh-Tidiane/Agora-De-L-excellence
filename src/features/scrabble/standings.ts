@@ -1,5 +1,10 @@
 import type { Db } from "@/lib/prisma";
-import { computeRanking, type RankingResult } from "@/features/scrabble/ranking";
+import { computeChessRanking, type ChessResultCode } from "@/features/scrabble/chess-ranking";
+import {
+  computeRanking,
+  type RankingResult,
+  type RankingRuleCode,
+} from "@/features/scrabble/ranking";
 import { adminPlayerName, expectedEntries, type PlayerIdentity } from "@/features/scrabble/rules";
 
 /**
@@ -22,8 +27,11 @@ export type LoadedRound = {
     id: string;
     tableNumber: number | null;
     participantAId: string;
-    participantBId: string;
+    /** `null` : exemption (échecs). */
+    participantBId: string | null;
     status: "SCHEDULED" | "PLAYED" | "FORFEIT";
+    /** Échecs : résultat de la partie. */
+    chessResult: ChessResultCode | null;
   }[];
   scores: {
     id: string;
@@ -49,9 +57,10 @@ export async function loadTournamentSheet(
   db: Db,
   tournament: {
     id: string;
+    game: "SCRABBLE" | "ECHECS";
     format: "INDIVIDUAL" | "TEAMS";
     gameMode: "DUPLICATE" | "CLASSIC";
-    rankingRule: "WINS_SCORE_SPREAD" | "CUMULATIVE_SCORE";
+    rankingRule: RankingRuleCode;
   },
 ): Promise<TournamentSheet> {
   // L'une après l'autre : la lecture peut tourner dans une transaction (une requête à la fois).
@@ -89,6 +98,7 @@ export async function loadTournamentSheet(
           participantAId: true,
           participantBId: true,
           status: true,
+          chessResult: true,
         },
       },
       scores: {
@@ -97,26 +107,36 @@ export async function loadTournamentSheet(
     },
   });
   const classic = tournament.gameMode === "CLASSIC";
-  const ranking = computeRanking(
-    {
-      rule: tournament.rankingRule,
-      classic,
-      participants: participants.map((p) => ({
-        id: p.id,
-        teamId: p.teamId,
-        withdrawn: p.withdrawnAt !== null,
-        sortKey: adminPlayerName(p),
-      })),
-      matches: rounds.flatMap((r) => r.matches.map((m) => ({ ...m, roundId: r.id }))),
-      scores: rounds.flatMap((r) => r.scores.map((s) => ({ ...s, roundId: r.id }))),
-    },
-    { teams: tournament.format === "TEAMS" },
-  );
+  const chess = tournament.game === "ECHECS";
+  const players = participants.map((p) => ({
+    id: p.id,
+    teamId: p.teamId,
+    withdrawn: p.withdrawnAt !== null,
+    sortKey: adminPlayerName(p),
+  }));
+  const matches = rounds.flatMap((r) => r.matches.map((m) => ({ ...m, roundId: r.id })));
+  const ranking: RankingResult =
+    chess || tournament.rankingRule === "ECHECS_POINTS"
+      ? computeChessRanking({ participants: players, matches })
+      : computeRanking(
+          {
+            rule: tournament.rankingRule,
+            classic,
+            participants: players,
+            // Au Scrabble, une partie a toujours deux joueurs (l'exemption n'existe qu'aux échecs).
+            matches: matches.flatMap((m) =>
+              m.participantBId ? [{ ...m, participantBId: m.participantBId }] : [],
+            ),
+            scores: rounds.flatMap((r) => r.scores.map((s) => ({ ...s, roundId: r.id }))),
+          },
+          { teams: tournament.format === "TEAMS" },
+        );
   const active = participants.filter((p) => !p.withdrawnAt).map((p) => p.id);
   const entry = rounds.map((round) => ({
     roundId: round.id,
     ...expectedEntries({
       classic,
+      chess,
       activeParticipantIds: active,
       matches: round.matches,
       scoredParticipantIds: round.scores.map((s) => s.participantId),

@@ -11,7 +11,7 @@ import { getPublishedArticles } from "@/features/articles/queries";
 export const metadata: Metadata = {
   title: "Actualités",
   description:
-    "Comptes rendus de rencontres, mots de la semaine, conseils de lecture et nouvelles du Scrabble : ce qui s’écrit au club.",
+    "Comptes rendus de rencontres, mots de la semaine, conseils de lecture et nouvelles des tournois de Scrabble et d’échecs : ce qui s’écrit au club.",
   alternates: { canonical: "/news" },
 };
 

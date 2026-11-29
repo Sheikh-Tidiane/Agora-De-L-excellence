@@ -18,6 +18,7 @@ const staticPages: {
   { path: "/about", priority: 0.8, changeFrequency: "monthly" },
   { path: "/library", priority: 0.8, changeFrequency: "weekly" },
   { path: "/news", priority: 0.7, changeFrequency: "weekly" },
+  { path: "/tournois", priority: 0.7, changeFrequency: "weekly" },
   { path: "/archives", priority: 0.6, changeFrequency: "weekly" },
   { path: "/charte", priority: 0.5, changeFrequency: "monthly" },
   { path: "/contact", priority: 0.5, changeFrequency: "monthly" },

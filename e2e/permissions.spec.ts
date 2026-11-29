@@ -44,7 +44,9 @@ const zones: Zone[] = ["src/app/admin", "src/app/member"]
       return [{ url, permission }];
     }),
   )
-  .filter((zone, index, all) => all.findIndex((other) => other.url === zone.url) === index);
+  .filter((zone, index, all) => all.findIndex((other) => other.url === zone.url) === index)
+  // L'assistant n'existe pas sans clé ni modèle (404 pour tous, vérifié par assistant.spec.ts).
+  .filter((zone) => zone.url !== "/member/assistant");
 
 const profiles: (RoleCode | "visitor")[] = [
   "visitor",

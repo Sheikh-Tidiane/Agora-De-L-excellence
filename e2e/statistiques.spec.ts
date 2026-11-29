@@ -58,7 +58,7 @@ test("statistiques : chiffres, graphiques, export CSV, version partenaires, acc�
       "Présence",
       "Activités les plus suivies",
       "Lecture",
-      "Scrabble",
+      "Tournois de l’esprit",
       "Membres",
       "Listes d’attente",
     ]) {

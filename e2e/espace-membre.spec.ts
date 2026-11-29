@@ -82,7 +82,7 @@ test("espace membre : onglets, profil, photo et carte", async ({ page, request, 
       "Accueil",
       "Lectures",
       "Événements",
-      "Scrabble",
+      "Tournois",
       "Profil",
     ]);
     await expect(nav.getByRole("link", { name: "Accueil" })).toHaveAttribute(
